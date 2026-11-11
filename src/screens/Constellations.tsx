@@ -61,7 +61,7 @@ export function Constellations() {
                   >
                     <circle className="halo" cx={s.x} cy={s.y} r={r + 12} />
                     <circle cx={s.x} cy={s.y} r={r + 16} fill="transparent" />
-                    <circle className="core" style={{ animationDelay: `${i * 0.37}s` }} cx={s.x} cy={s.y} r={r} fill={s.group === 'core' ? '#fff' : '#8a8a8a'} />
+                    <circle className="core" style={{ animationDelay: `${i * 0.37}s` }} cx={s.x} cy={s.y} r={r} fill={s.group === 'core' ? 'var(--fg)' : 'var(--star-dim)'} />
                     <text x={s.x} y={s.y + r + 24} textAnchor="middle">{s.label}</text>
                   </g>
                 )

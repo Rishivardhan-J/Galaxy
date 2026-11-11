@@ -13,12 +13,12 @@ export function Minimap() {
     <div className="minimap">
       <svg width="92" height="22" viewBox="0 0 92 22" role="group" aria-label="Journey map">
         {pts.slice(1).map((x, i) => (
-          <line key={i} x1={pts[i]} y1={ys[i]} x2={x} y2={ys[i + 1]} stroke={i < index ? '#fff' : '#4d4d4d'} strokeWidth="1" />
+          <line key={i} x1={pts[i]} y1={ys[i]} x2={x} y2={ys[i + 1]} stroke={i < index ? 'var(--fg)' : 'var(--map-line)'} strokeWidth="1" />
         ))}
         {pts.map((x, i) => (
           <g key={i} className="mm-star" onClick={() => travel(i)}>
             <circle cx={x} cy={ys[i]} r="9" fill="transparent" />
-            <circle cx={x} cy={ys[i]} r={i === index ? 3.5 : 2} fill={i === index ? '#fff' : '#8a8a8a'} />
+            <circle cx={x} cy={ys[i]} r={i === index ? 3.5 : 2} fill={i === index ? 'var(--fg)' : 'var(--star-dim)'} />
           </g>
         ))}
       </svg>

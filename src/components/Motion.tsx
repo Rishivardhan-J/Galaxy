@@ -8,9 +8,9 @@ export const screenVariants = (reduced: boolean): Variants =>
   reduced
     ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.1 } }, exit: { opacity: 0, transition: { duration: 0.1 } } }
     : {
-        hidden: (d: number) => ({ opacity: 0, y: 10 * d }),
-        show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: easeOut, staggerChildren: 0.025 } },
-        exit: (d: number) => ({ opacity: 0, y: -10 * d, transition: { duration: 0.1, ease: easeOut } }),
+        hidden: (d: number) => ({ opacity: 0, y: 24 * d }),
+        show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: easeOut, staggerChildren: 0.06 } },
+        exit: (d: number) => ({ opacity: 0, y: -24 * d, transition: { duration: 0.25, ease: easeOut } }),
       }
 
 export function Screen({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -30,7 +30,7 @@ export function Screen({ children, className = '' }: { children: ReactNode; clas
   )
 }
 
-const itemV: Variants = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.2, ease: easeOut } } }
+const itemV: Variants = { hidden: { opacity: 0, y: 14, filter: 'blur(4px)' }, show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.35, ease: easeOut } } }
 const itemR: Variants = { hidden: { opacity: 0 }, show: { opacity: 1 } }
 
 export function Item({ children, className, as = 'div', onPointerMove }: { children: ReactNode; className?: string; as?: 'div' | 'li'; onPointerMove?: (e: PointerEvent<HTMLElement>) => void }) {
