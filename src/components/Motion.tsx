@@ -30,7 +30,7 @@ export function Screen({ children, className = '' }: { children: ReactNode; clas
   )
 }
 
-const itemV: Variants = { hidden: { opacity: 0, y: 14, filter: 'blur(4px)' }, show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.35, ease: easeOut } } }
+const itemV: Variants = { hidden: { opacity: 0, y: 14, scale: 0.98 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: easeOut } } }
 const itemR: Variants = { hidden: { opacity: 0 }, show: { opacity: 1 } }
 
 export function Item({ children, className, as = 'div', onPointerMove }: { children: ReactNode; className?: string; as?: 'div' | 'li'; onPointerMove?: (e: PointerEvent<HTMLElement>) => void }) {

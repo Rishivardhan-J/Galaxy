@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { profile } from '../../content/profile'
 import { flagships } from '../../content/projects'
@@ -11,6 +11,8 @@ export default function BriefOverlay() {
   const select = useStore((s) => s.select)
   const openCase = useStore((s) => s.openCase)
   const ref = useRef<HTMLDivElement>(null)
+  const [copied, setCopied] = useState(false)
+  const copy = async () => { try { await navigator.clipboard.writeText(profile.email); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* clipboard blocked */ } }
   useFocusTrap(ref)
   useEffect(() => { ref.current?.querySelector<HTMLElement>('h2')?.focus() }, [])
   const close = () => setOverlay(null)
@@ -41,6 +43,7 @@ export default function BriefOverlay() {
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <a className="btn btn-primary btn-sm" href={profile.resume} download>Download resume ↓</a>
           <button className="btn btn-secondary btn-sm" onClick={() => { close(); travel(4) }}>Contact →</button>
+          <button className="btn btn-secondary btn-sm" onClick={copy}>{copied ? 'Email copied ✓' : 'Copy email'}</button>
         </div>
       </div>
     </motion.div>

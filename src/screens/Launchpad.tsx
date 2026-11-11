@@ -50,7 +50,7 @@ export function Launchpad() {
             <button className="btn btn-secondary" onClick={() => setOverlay('brief')}>60-second brief</button>
             <a className="link-btn" href={profile.resume} download>Resume ↓</a>
           </Item>
-          <Item><p className="label hint">Arrow keys or click to travel · press 1–5 to jump · ⌘K for commands</p></Item>
+          <Item><p className="label hint"><span className="kbd">← →</span> travel <span className="kbd">1–5</span> jump <span className="kbd">⌘K</span> commands</p></Item>
         </div>
         <Item className="planet-wrap"><HeroSystem size={size} /></Item>
       </div>

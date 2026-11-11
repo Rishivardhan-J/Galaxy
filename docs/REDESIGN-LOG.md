@@ -38,3 +38,15 @@ Plan: iterative, identity kept (5 stops, monochrome, no-scroll).
 - `Motion.tsx`: screen enter 0.35s/stagger 0.06/y 24, exit 0.25s/y 24 (was 0.16/0.025/10 and 0.1/10); Item adds 4px blur-in, 0.35s (was 0.2s, y 8).
 - `Bars.tsx`, `Constellations.tsx`: SVG fills/strokes use CSS vars.
 - `store.ts`: `TRANSITION_MS` 260 -> 420 (input lock + starfield warp length; must outlast screen exit 250ms so the new heading exists when focus moves). Restore to 260 only together with the old Motion.tsx timings.
+
+### Iterations 2-5 (one pass; top nav, minimap and bottom bar deliberately NOT touched — `Bars.tsx` only has the iteration-1 colour swaps)
+- `Motion.tsx` Item: adds scale 0.98 -> 1 (the blur-in from iteration 1 was dropped: it left `filter: blur(0px)` on every item, which broke the hero planet stacking and axe contrast on mobile).
+- `Hud.tsx`: blinking time colon, "In transit / Holding" readout. `Cursor.tsx`: optional `data-cursor` label ring (old file = plain ring follower).
+- `Launchpad.tsx`: hint line is now `kbd` chips (old text: "Arrow keys or click to travel · press 1–5 to jump · ⌘K for commands"). Stats get hairline tick marks.
+- `Origin` (CSS only): timeline nodes pop in sequence, "now" node has an expanding ring.
+- `StarSystems`/`Constellations`/case study: `.dossier` is a bordered surface; skill panel cross-fades on change; pinned star halo pulses; case study gets a progress line, wider page bars, directional page slide, staggered diagram edges; disabled "Repo private"/"Live demo soon" are dashed with a `title` tooltip.
+- `CommandPalette.tsx` + `fuzzy.ts` (`matchIndices` added): group headings when the query is empty, highlighted matches, `kbd` hints, key-help footer.
+- `BriefOverlay.tsx`: "Copy email" button. `Gate.tsx`: any key enters (old: button only), "or press any key" hint.
+- Touch: 44px targets on coarse pointers. All new animations are covered by the reduced-motion blocks.
+- Not done (decided to skip as low value/high risk): starfield/warp re-sync, shared-layout title morph, planet-hover tooltips, `.copy` calc() replacement, unknown-hash toast, Lighthouse run, two-column brief.
+- Visual-review fixes (end of globals.css): no focus glow on headings/palette input; shorter orbit + tighter dossier at heights <=780px so the actions stay visible.

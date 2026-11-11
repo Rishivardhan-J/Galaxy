@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Item, Screen } from '../components/Motion'
 import { SplitText } from '../components/SplitText'
 import { links, neighbours, projectsUsing, skills } from '../content/skills'
@@ -71,6 +72,7 @@ export function Constellations() {
         </div>
 
         <Item className="skill-panel">
+          <motion.div key={active} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
           <p className="label">{skill.group === 'core' ? 'Core skill' : 'Related'} · {hover && hover !== pinned ? 'preview' : 'selected'}</p>
           <h3>{skill.label}</h3>
           <div className="meter" role="img" aria-label={`Used in ${used.length} of ${maxUse} possible projects`}>
@@ -93,6 +95,7 @@ export function Constellations() {
           <div className="chip-row" style={{ marginTop: 8 }}>
             {linked.map((l) => <button key={l.id} className="chip chip-btn" onClick={() => setPinned(l.id)}>{l.label}</button>)}
           </div>
+          </motion.div>
         </Item>
 
         <ul className="sr-only">

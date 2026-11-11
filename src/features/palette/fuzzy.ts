@@ -12,3 +12,17 @@ export function fuzzy(query: string, text: string): number {
   }
   return score
 }
+
+// Indices of `text` matched by `query` (same greedy walk as fuzzy), for highlighting.
+export function matchIndices(query: string, text: string): number[] {
+  const q = query.toLowerCase().replace(/\s+/g, ''), t = text.toLowerCase()
+  const out: number[] = []
+  let ti = 0
+  for (const ch of q) {
+    const at = t.indexOf(ch, ti)
+    if (at < 0) return []
+    out.push(at)
+    ti = at + 1
+  }
+  return out
+}

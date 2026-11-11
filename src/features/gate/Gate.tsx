@@ -19,6 +19,15 @@ export default function Gate() {
     return () => clearTimeout(start)
   }, [reduced])
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || ['Tab', 'Shift', 'Escape'].includes(e.key)) return
+      enter()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [enter])
+
   const typed = FULL.slice(0, n)
   const hello = typed.slice(0, LINES[0].length)
   const name = typed.slice(LINES[0].length)
@@ -58,6 +67,7 @@ export default function Gate() {
           <span className="c c1" /><span className="c c2" /><span className="c c3" /><span className="c c4" />
           Enter orbit <span aria-hidden="true">→</span>
         </button>
+        <p className="g-any" aria-hidden="true">or press any key</p>
       </div>
     </main>
   )

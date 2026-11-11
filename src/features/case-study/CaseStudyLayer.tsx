@@ -17,6 +17,9 @@ export default function CaseStudyLayer({ cs }: { cs: { slug: string; page: numbe
   const ref = useRef<HTMLDivElement>(null)
   useFocusTrap(ref)
   const page = Math.min(cs.page, CASE_PAGES.length - 1)
+  const prev = useRef(page)
+  const dir = page >= prev.current ? 1 : -1
+  useEffect(() => { prev.current = page }, [page])
   const key = CASE_PAGES[page]
   const text = p[key]!
   const last = page === CASE_PAGES.length - 1
@@ -37,9 +40,10 @@ export default function CaseStudyLayer({ cs }: { cs: { slug: string; page: numbe
     >
       <div className="case-head">
         <p className="label">Mission · {p.name} · page {String(page + 1).padStart(2, '0')}/04</p>
+        <i className="case-progress" aria-hidden="true" style={{ ['--p' as string]: (page + 1) / CASE_PAGES.length }} />
         <button className="link-btn" onClick={closeCase}>Close <span className="kbd">Esc</span></button>
       </div>
-      <motion.div key={`${cs.slug}-${page}`} className="case-body" initial={reduced ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: [0.65, 0, 0.35, 1] }}>
+      <motion.div key={`${cs.slug}-${page}`} className="case-body" initial={reduced ? false : { opacity: 0, x: 32 * dir }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: [0.65, 0, 0.35, 1] }}>
         <div>
           <p className="label">{TITLES[page]}</p>
           <h2 className="display" data-case-heading tabIndex={-1}>{TITLES[page]}</h2>
@@ -65,8 +69,8 @@ export default function CaseStudyLayer({ cs }: { cs: { slug: string; page: numbe
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {page > 0 && <button className="btn btn-secondary btn-sm" onClick={() => openCase(cs.slug, page - 1)}>← Back</button>}
           {!last && <button className="btn btn-primary btn-sm" onClick={() => openCase(cs.slug, page + 1)}>Next →</button>}
-          {last && p.liveUrl ? <a className="btn btn-primary btn-sm" href={p.liveUrl} target="_blank" rel="noreferrer">Live demo ↗</a> : last && <span className="btn btn-secondary btn-sm" aria-disabled="true">Live demo soon</span>}
-          {last && p.repoUrl ? <a className="btn btn-secondary btn-sm" href={p.repoUrl} target="_blank" rel="noreferrer">Repo ↗</a> : last && <span className="btn btn-secondary btn-sm" aria-disabled="true">Repo private</span>}
+          {last && p.liveUrl ? <a className="btn btn-primary btn-sm" href={p.liveUrl} target="_blank" rel="noreferrer">Live demo ↗</a> : last && <span className="btn btn-secondary btn-sm" aria-disabled="true" title="Not deployed yet">Live demo soon</span>}
+          {last && p.repoUrl ? <a className="btn btn-secondary btn-sm" href={p.repoUrl} target="_blank" rel="noreferrer">Repo ↗</a> : last && <span className="btn btn-secondary btn-sm" aria-disabled="true" title="Source is private">Repo private</span>}
         </div>
       </div>
     </motion.div>

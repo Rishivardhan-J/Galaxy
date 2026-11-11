@@ -464,3 +464,76 @@ html.rm .g-ring, html.rm .g-ring i, html.rm .g-ring2, html.rm .g-corner, html.rm
 .vignette::after { content: ''; position: absolute; inset: 0; opacity: 0.035; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 html.rm .vignette::after, html.rm .btn-primary::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .vignette::after, .btn-primary::after { display: none; } }
+
+/* ---------- redesign iterations 2-5: screen craft, overlays, touch (see docs/REDESIGN-LOG.md) ---------- */
+/* HUD */
+.hud-colon { animation: blink 2s steps(1) infinite; }
+.hud-live { color: var(--fg); }
+/* cursor labels */
+.cursor { display: grid; place-items: center; }
+.cursor.tagged { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: var(--fg); mix-blend-mode: normal; }
+.cursor span { font: 600 10px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); }
+/* Launchpad */
+.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.hint .kbd { margin-left: 8px; }
+.hint .kbd:first-child { margin-left: 0; }
+/* Origin */
+.stop .node { animation: nodeIn 400ms var(--ease-out) both; animation-delay: calc(var(--n, 0) * 140ms + 300ms); }
+.stop:nth-child(1) { --n: 0; } .stop:nth-child(2) { --n: 1; } .stop:nth-child(3) { --n: 2; } .stop:nth-child(4) { --n: 3; } .stop:nth-child(5) { --n: 4; }
+@keyframes nodeIn { from { transform: scale(0); } to { transform: scale(1); } }
+.stop.now .node { animation: nodeIn 400ms var(--ease-out) 300ms both, pulse 2s ease-in-out 700ms infinite; }
+.stop.now .node::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--chip-border); animation: ringOut 2.4s ease-out 700ms infinite; }
+@keyframes ringOut { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+/* Star Systems dossier as a surface */
+.dossier { border: 1px solid var(--line-soft); border-radius: var(--radius-l); padding: 18px clamp(16px, 2vw, 28px); background: linear-gradient(var(--surface-2), var(--surface-1)); box-shadow: inset 0 1px 0 var(--hl); }
+.dos-id .body { max-width: 48ch; }
+/* Case study */
+.case-head { position: relative; padding-bottom: 12px; }
+.case-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+.case-progress::after { content: ''; position: absolute; left: 0; top: 0; height: 1px; width: calc(var(--p, 0) * 100%); background: var(--fg); box-shadow: var(--glow-s); transition: width var(--dur-slow) var(--ease-out); }
+.dots { gap: 10px; }
+.dots button { width: 44px; height: 3px; position: relative; }
+.dots button::after { content: ''; position: absolute; inset: -14px 0; }
+.case-foot { border-top: 1px solid var(--line-soft); padding-top: 14px; }
+.diagram .arrow { fill: var(--star-dim); }
+/* disabled actions */
+.btn[aria-disabled='true'] { opacity: 0.55; border-style: dashed; border-color: var(--chip-border); color: var(--muted); pointer-events: auto; cursor: not-allowed; }
+.btn[aria-disabled='true']:hover { background: none; color: var(--muted); transform: none; }
+/* Constellations */
+.map .star.pinned .halo { animation: haloPulse 2.4s ease-in-out infinite; }
+@keyframes haloPulse { 50% { stroke-opacity: 0.35; } }
+/* Command palette */
+.pal-list mark { background: none; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pal-list button[aria-selected='true'] { box-shadow: inset 2px 0 0 var(--fg); }
+.pal-group { display: block; padding: 12px 12px 4px; font-size: var(--fs-micro); color: var(--star-dim); }
+.pal-foot { display: flex; gap: 18px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: var(--fs-micro); }
+.pal-foot span { display: inline-flex; align-items: center; gap: 8px; }
+.pal-list .kbd { flex: none; }
+/* Gate */
+.g-any { margin: 0; font-size: var(--fs-micro); color: var(--star-dim); animation: fadein 900ms 1400ms both; }
+/* touch targets */
+@media (hover: none), (pointer: coarse) {
+  .stepper button { width: 44px; height: 44px; }
+  .btn-sm, .chip-btn { min-height: 44px; }
+  .chip-btn { display: inline-flex; align-items: center; }
+  .proj-list li button, .steps button { min-height: 44px; }
+}
+@media (max-width: 767px) {
+  .dossier { padding: 14px; border-radius: var(--radius-m); }
+  .hint { display: none; }
+  .pal-foot { display: none; }
+  .dots button { width: 32px; }
+}
+/* reduced motion for the additions above */
+@media (prefers-reduced-motion: reduce) {
+  .hud-colon, .stop .node, .stop.now .node, .stop.now .node::after, .map .star.pinned .halo, .g-any { animation: none !important; }
+  .case-progress::after { transition: none; }
+}
+html.rm .hud-colon, html.rm .stop .node, html.rm .stop.now .node, html.rm .stop.now .node::after, html.rm .map .star.pinned .halo { animation: none !important; }
+/* fixes after visual review */
+[tabindex='-1']:focus-visible, .pal-input:focus-visible { box-shadow: none; }
+@media (max-height: 780px) and (min-width: 961px) {
+  .systems { grid-template-rows: clamp(170px, 31vh, 390px) minmax(0, 1fr); }
+  .dossier { padding: 12px 20px; }
+  .dos-id h2 { margin: 6px 0 8px; }
+}
