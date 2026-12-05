@@ -4,7 +4,6 @@ export const profile = {
   tagline: 'Computer Science student who ships end to end, from the data model to the last pixel.',
   availability: 'Open to internships and full-time roles',
   availabilityShort: 'Open to roles',
-  identity: "B.E. CSE · SECE · '28",
   email: 'rishivardhan.j2024cse@sece.ac.in',
   github: 'https://github.com/Rishivardhan-J',
   linkedin: 'https://www.linkedin.com/in/rishivardhan-j-ba9469399/',
@@ -13,6 +12,13 @@ export const profile = {
   timezone: 'Asia/Kolkata',
   leetcode: { rating: 1649, solved: '600+' },
 } as const
+
+// Identity tokens on the Launchpad: the short form shows, the full form appears on hover.
+export const identityParts = [
+  { short: 'B.E. CSE', full: 'Computer Science & Engineering' },
+  { short: 'SECE', full: 'Sri Eshwar College of Engineering' },
+  { short: "'28", full: 'Class of 2028' },
+] as const
 
 // Phrases in `profile.tagline` that get an animated underline on the Launchpad ("end to end").
 export const taglineMarks = ['data model', 'last pixel'] as const

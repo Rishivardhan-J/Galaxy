@@ -75,3 +75,14 @@ Mockups: `docs/mockups/launchpad-hero/v3-*.png` (v1 and v2 files kept for compar
 - **Phones (<=767px):** Resume moves into the status row (the CTA copy is `display:none`, so one link in the a11y tree); mission chips share one row; stat labels use `short` names (Flagships, LeetCode, Solved, Hackathons; `launchStats[].short`); the name-orbit is hidden; planet may use 38vh.
 - Tests: `useAttract.test.ts` (3), e2e for lock-to-front, phone layout and topbar fit. 24 e2e and 18 unit tests pass. Initial JS 164.2 KB gzip.
 - Known: at 1440px the far-right moon's label can clip at the viewport edge while it passes there.
+
+## Status beacon (Launchpad status row) — branch `feat/status-beacon`, awaiting approval
+Mockups: `docs/mockups/status-beacon/` (desktop rest, expanded, copied, identity hover, 1280x720, phone rest and tapped, away state).
+- **Live state:** the pill gets an `ONLINE` / `AWAY` word. Online is 09:00-23:00 IST (`state/presence.ts`, pure and tested); the dot has two radar rings while online and is a hollow breathing dot while away. A highlight sweeps the border every 7s (`@property --sweep`, online only).
+- **Comms strip:** hover, focus or a tap opens it inline at the same height: `IST 12:12` (plus "5h 30m ahead of you" from 1500px, only when the visitor is not in IST), **Copy email** and **Transmit →**. The long label swaps to "Open to roles" while open so the strip fits. Copy decodes the label to "Email copied ✓" and announces it in a `role="status"`.
+- **Phones:** a tap swaps the chip for the two actions in place (44px targets, no reflow); tap outside or Esc closes it.
+- **Identity row:** `B.E. CSE · SECE · '28` is now `identityParts` in `profile.ts`; hovering a token shows its full form (CSS caption, no layout shift). Full forms are in one sr-only sentence.
+- **A11y:** the chip is a `button` with `aria-expanded`/`aria-controls`, the drawer is `inert` while closed, Esc closes and refocuses the chip without reopening it. Reduced motion: no sweep, rings or decode; instant open.
+- **Refactor (no behaviour change):** `useNow` (from the HUD), `useCopyEmail` (from Transmission and the Brief), `useDecode` (from the Launchpad role line).
+- Bug caught in review: Esc refocused the chip and the focus handler reopened it; fixed with a `quiet` flag and covered by an e2e wait.
+- Tests: `presence.test.ts` (4), identity content test, 3 beacon e2e. Initial JS 165.3 KB gzip.

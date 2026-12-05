@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import { profile } from '../../content/profile'
 import { flagships } from '../../content/projects'
 import { useStore } from '../../state/store'
+import { useCopyEmail } from '../../state/useCopyEmail'
 import { useFocusTrap } from '../../app/useFocusTrap'
 
 export default function BriefOverlay() {
@@ -11,8 +12,7 @@ export default function BriefOverlay() {
   const select = useStore((s) => s.select)
   const openCase = useStore((s) => s.openCase)
   const ref = useRef<HTMLDivElement>(null)
-  const [copied, setCopied] = useState(false)
-  const copy = async () => { try { await navigator.clipboard.writeText(profile.email); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* clipboard blocked */ } }
+  const { copied, copy } = useCopyEmail()
   useFocusTrap(ref)
   useEffect(() => { ref.current?.querySelector<HTMLElement>('h2')?.focus() }, [])
   const close = () => setOverlay(null)

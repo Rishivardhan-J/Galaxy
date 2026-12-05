@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { animate } from 'motion/react'
 import { Item, Screen } from '../components/Motion'
 import { SplitText } from '../components/SplitText'
-import { launchStats, profile, roleCycle, taglineMarks } from '../content/profile'
+import { StatusBeacon } from '../components/StatusBeacon'
+import { identityParts, launchStats, profile, roleCycle, taglineMarks } from '../content/profile'
 import { flagships } from '../content/projects'
 import { HeroSystem } from '../features/planet/HeroSystem'
 import { useStore } from '../state/store'
 import { useAttract } from './useAttract'
+import { useDecode } from '../components/useDecode'
 
 // Counts 0 -> `to` once the screen has finished its enter transition, so values never freeze mid-count.
 function useCountUp(to: number) {
@@ -37,34 +39,17 @@ function Stat({ value, suffix, label, short, to }: { value: number; suffix: stri
   )
 }
 
-const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ<>/_+*'
-
 // Role line: resolves left to right from noise when it cycles. Plain text under reduced motion.
 function Role() {
   const reduced = useStore((s) => s.reducedMotion)
   const [i, setI] = useState(0)
   const target = roleCycle[reduced ? 0 : i]
-  const [text, setText] = useState<string>(target)
-  const first = useRef(true)
+  const text = useDecode(target, reduced)
   useEffect(() => {
     if (reduced) return
     const t = setInterval(() => setI((n) => (n + 1) % roleCycle.length), 3800)
     return () => clearInterval(t)
   }, [reduced])
-  useEffect(() => {
-    if (first.current) { first.current = false; return }
-    if (reduced) { setText(target); return }
-    const start = performance.now()
-    let raf = 0
-    const step = (now: number) => {
-      const k = Math.min(1, (now - start) / 450) * (target.length + 6)
-      setText(target.split('').map((ch, n) => (ch === ' ' || n < k - 6 ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join(''))
-      if (k < target.length + 6) raf = requestAnimationFrame(step)
-      else setText(target)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [target, reduced])
   return (
     <p className="role">
       <span className="sr-only">{profile.role}</span>
@@ -168,12 +153,13 @@ export function Launchpad() {
         <Tether hot={hot} />
         <div>
           <Item className="id-row">
-            <span className="status-chip">
-              <i className="pulse" aria-hidden="true" />
-              <span className="chip-long">{profile.availability}</span>
-              <span className="chip-short" aria-hidden="true">{profile.availabilityShort}</span>
+            <StatusBeacon />
+            <span className="label ident" aria-hidden="true">
+              {identityParts.map((t, i) => (
+                <span key={t.short}>{i > 0 && <i className="ident-sep">·</i>}<span className="ident-term" data-full={t.full}>{t.short}</span></span>
+              ))}
             </span>
-            <span className="label ident">{profile.identity}</span>
+            <span className="sr-only">{identityParts.map((t) => t.full).join(', ')}</span>
             <a className="link-btn resume-m" href={profile.resume} download>Resume ↓</a>
           </Item>
           <h1 className="display" data-heading tabIndex={-1}>

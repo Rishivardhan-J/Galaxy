@@ -203,6 +203,54 @@ test.describe('launchpad 10x', () => {
     expect(box!.height).toBeLessThan(24)
   })
 
+  test('status beacon: focus opens the comms strip, copy confirms, transmit travels', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    const chip = page.locator('.beacon-chip')
+    await expect(chip).toHaveAttribute('aria-expanded', 'false')
+    await chip.focus()
+    await expect(chip).toHaveAttribute('aria-expanded', 'true')
+    const copy = page.getByRole('button', { name: 'Copy email' })
+    await page.keyboard.press('Tab')
+    await expect(copy).toBeFocused()
+    await copy.click()
+    await expect(page.locator('.beacon [role=status]')).toHaveText('Email copied to clipboard')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@')
+    await page.getByRole('button', { name: /^Transmit/ }).click()
+    await expect(page).toHaveURL(/#transmission/)
+  })
+
+  test('status beacon: the strip does not change the row height, Esc closes it', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    const row = page.locator('.id-row')
+    const h0 = (await row.boundingBox())!.height
+    await page.locator('.beacon-chip').focus()
+    await expect(page.locator('.beacon.open')).toHaveCount(1)
+    await page.waitForTimeout(400)
+    expect(Math.abs((await row.boundingBox())!.height - h0)).toBeLessThan(1)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.beacon-chip')).toHaveAttribute('aria-expanded', 'false')
+    await page.waitForTimeout(300)
+    await expect(page.locator('.beacon.open')).toHaveCount(0) // refocusing the chip must not reopen it
+    await expect(page.locator('.beacon-chip')).toBeFocused()
+  })
+
+  test('status beacon: phone tap swaps the chip for the actions', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    const h0 = (await page.locator('.id-row').boundingBox())!.height
+    await page.locator('.beacon-chip').click()
+    await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible()
+    expect(Math.abs((await page.locator('.id-row').boundingBox())!.height - h0)).toBeLessThan(1)
+    await page.mouse.click(200, 700)
+    await expect(page.locator('.beacon-chip')).toHaveAttribute('aria-expanded', 'false')
+  })
+
   test('stats link to their stops', async ({ page }) => {
     await page.goto('/#launchpad')
     await expect(page.locator('h1[data-heading]')).toBeFocused()

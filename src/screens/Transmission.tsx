@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Item, Screen } from '../components/Motion'
 import { SplitText } from '../components/SplitText'
 import { profile } from '../content/profile'
 import { useStore } from '../state/store'
+import { useCopyEmail } from '../state/useCopyEmail'
 
 interface Channel { key: string; label: string; detail: string; href: string; hint: string; external?: boolean; download?: boolean }
 
@@ -14,15 +15,7 @@ const channels: Channel[] = [
 ]
 
 export function Transmission() {
-  const [copied, setCopied] = useState(false)
-
-  const copy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch { /* clipboard blocked */ }
-  }, [])
+  const { copied, copy } = useCopyEmail()
 
   // single-key shortcuts while this stop is open: E, L, G, R
   useEffect(() => {
