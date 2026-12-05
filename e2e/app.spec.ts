@@ -138,3 +138,37 @@ test('constellations link lands on the right planet', async ({ page }) => {
   await page.locator('.proj-list li button', { hasText: 'Bench' }).click()
   await expect(page.locator('.dossier h2')).toContainText('Bench', { timeout: 5000 })
 })
+
+test.describe('launchpad 10x', () => {
+  test('mission index opens the matching case study', async ({ page }) => {
+    await page.goto('/#launchpad')
+    const rows = page.getByRole('list', { name: 'Flagship projects' }).getByRole('button')
+    await expect(rows).toHaveCount(3)
+    await rows.first().click()
+    await expect(page.getByRole('dialog', { name: /Crime Analytics.*case study/ })).toBeVisible()
+    await expect(page).toHaveURL(/#star-systems\/crime-analytics/)
+  })
+
+  test('stats link to their stops', async ({ page }) => {
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    await page.getByRole('button', { name: /Flagship projects/ }).click()
+    await expect(page).toHaveURL(/#star-systems$/)
+  })
+
+  test('reduced motion shows final stat values immediately', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/#launchpad')
+    await expect(page.locator('.stat-val').nth(2)).toHaveText('600+')
+  })
+
+  for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]] as const) {
+    test(`axe passes on ${name}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/#launchpad')
+      await page.waitForTimeout(2200)
+      const r = await new AxeBuilder({ page }).analyze()
+      expect(r.violations).toEqual([])
+    })
+  }
+})

@@ -3,6 +3,7 @@ export const profile = {
   role: 'Full-stack & mobile developer',
   tagline: 'Computer Science student who ships end to end, from the data model to the last pixel.',
   availability: 'Open to internships and full-time roles',
+  availabilityShort: 'Open to roles',
   email: 'rishivardhan.j2024cse@sece.ac.in',
   github: 'https://github.com/Rishivardhan-J',
   linkedin: 'https://www.linkedin.com/in/rishivardhan-j-ba9469399/',
@@ -28,10 +29,10 @@ export const credentials = [
 
 export const roleCycle = ['Full-stack & mobile developer', 'Flutter · React · Node.js'] as const
 
-// Launchpad credibility strip. `value` is counted up to; `suffix` is appended.
+// Launchpad credibility strip. `value` is counted up to; `suffix` is appended; `to` is the stop index the stat links to.
 export const launchStats = [
-  { value: 3, suffix: '', label: 'Flagship projects' },
-  { value: profile.leetcode.rating, suffix: '', label: 'LeetCode max rating' },
-  { value: 600, suffix: '+', label: 'Problems solved' },
-  { value: 2, suffix: '×', label: 'Hackathon finalist' },
+  { value: 3, suffix: '', label: 'Flagship projects', to: 2 },
+  { value: profile.leetcode.rating, suffix: '', label: 'LeetCode max rating', to: 1 },
+  { value: 600, suffix: '+', label: 'Problems solved', to: 1 },
+  { value: 2, suffix: '×', label: 'Hackathon finalist', to: 1 },
 ] as const
