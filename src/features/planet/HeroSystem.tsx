@@ -7,13 +7,14 @@ import { setPlanetLight } from './glPlanet'
 
 const STEP = (Math.PI * 2) / flagships.length
 const LIGHT_HOME = [-0.55, 0.5] as const
+const LOCK = (Math.PI * 3) / 4 // front-left of the orbit: in front of the planet, nearest the dossier card
 
 interface MoonProps {
   p: Project; i: number; angle: MotionValue<number>; rx: number; ry: number; size: number
-  hot: boolean; reduced: boolean; onHot: (slug: string | null) => void
+  hot: boolean; reduced: boolean; planetR: number; onHot: (slug: string | null) => void
 }
 
-function Moon({ p, i, angle, rx, ry, size, hot, reduced, onHot }: MoonProps) {
+function Moon({ p, i, angle, rx, ry, size, hot, reduced, planetR, onHot }: MoonProps) {
   const openCase = useStore((s) => s.openCase)
   const theta = useTransform(angle, (a) => a + i * STEP)
   const x = useTransform(theta, (t) => Math.cos(t) * rx)
@@ -21,7 +22,14 @@ function Moon({ p, i, angle, rx, ry, size, hot, reduced, onHot }: MoonProps) {
   const depth = useTransform(theta, (t) => (1 + Math.sin(t)) / 2) // 1 = in front of the planet
   const scale = useTransform(depth, (d) => 0.7 + 0.3 * d)
   const z = useTransform(depth, (d) => (d > 0.5 ? 3 : 0))
-  const tagOpacity = useTransform(depth, (d) => 0.35 + 0.65 * d)
+  // Labels of moons behind the planet fade out across its disc instead of peeking out beside it.
+  const tagOpacity = useTransform(theta, (t) => {
+    const d = (1 + Math.sin(t)) / 2
+    const base = 0.35 + 0.65 * d
+    if (d >= 0.5) return base
+    const k = Math.min(1, Math.max(0, (Math.abs(Math.cos(t)) * rx - planetR) / (planetR * 0.35)))
+    return base * k
+  })
   const delay = 0.75 + i * 0.07
   return (
     <motion.button
@@ -75,10 +83,27 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
   const small = size < 220
   const paused = over || hot !== null
 
+  const locked = useRef(false)
+  locked.current = hot !== null
+
   useAnimationFrame((_, delta) => {
-    if (reduced) return
+    if (reduced || locked.current) return
     angle.set(angle.get() + (delta / 1000) * ((Math.PI * 2) / 60) * speed.get())
   })
+
+  // Swing the hot moon to the front-left lock position by the shortest path, so the reticle is always on a visible moon.
+  useEffect(() => {
+    if (!hot) return
+    const i = flagships.findIndex((p) => p.slug === hot)
+    if (i < 0) return
+    const TAU = Math.PI * 2
+    const cur = angle.get()
+    let target = LOCK - i * STEP
+    target += Math.round((cur - target) / TAU) * TAU
+    if (reduced) { angle.set(target); return }
+    const c = animate(angle, target, { type: 'spring', stiffness: 110, damping: 20 })
+    return () => c.stop()
+  }, [hot, reduced, angle])
 
   useEffect(() => {
     const c = animate(speed, paused ? 0 : 1, { duration: 0.6, ease: 'easeOut' })
@@ -142,7 +167,7 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
       </svg>
       <div className="hero-moons">
         {flagships.map((p, i) => (
-          <Moon key={p.slug} p={p} i={i} angle={angle} rx={rx} ry={ry} size={moon} hot={hot === p.slug} reduced={reduced} onHot={onHot} />
+          <Moon key={p.slug} p={p} i={i} angle={angle} rx={rx} ry={ry} size={moon} hot={hot === p.slug} reduced={reduced} planetR={size * 0.55} onHot={onHot} />
         ))}
       </div>
     </motion.div>

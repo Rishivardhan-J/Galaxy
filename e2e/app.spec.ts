@@ -171,6 +171,38 @@ test.describe('launchpad 10x', () => {
     expect(Number(x2)).toBeGreaterThan(400)
   })
 
+  test('locking a project swings its moon to the front, and hides labels behind the planet', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    await page.getByRole('list', { name: 'Flagship projects' }).getByRole('button').first().focus()
+    const moon = page.locator('.moon.hot')
+    await expect(moon).toHaveCount(1)
+    await expect(page.locator('.peek-card')).toContainText('LOCK 01/03')
+    await expect.poll(async () => {
+      const m = await moon.boundingBox()
+      const c = await page.locator('.hero-core').boundingBox()
+      return m && c ? m.y + m.height / 2 > c.y + c.height / 2 : false
+    }, { timeout: 4000 }).toBe(true)
+  })
+
+  test('phone: resume sits on the status row and chips share one row', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    await expect(page.locator('.id-row').getByRole('link', { name: /resume/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /resume/i })).toHaveCount(1)
+    const tops = await page.getByRole('list', { name: 'Flagship projects' }).getByRole('button').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+    expect(new Set(tops).size).toBe(1)
+  })
+
+  test('1280 wide: topbar counter stays on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/#launchpad')
+    const box = await page.locator('.count').boundingBox()
+    expect(box!.height).toBeLessThan(24)
+  })
+
   test('stats link to their stops', async ({ page }) => {
     await page.goto('/#launchpad')
     await expect(page.locator('h1[data-heading]')).toBeFocused()

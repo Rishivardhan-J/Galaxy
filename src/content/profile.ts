@@ -35,8 +35,8 @@ export const roleCycle = ['Full-stack & mobile developer', 'Flutter · React · 
 
 // Launchpad credibility strip. `value` is counted up to; `suffix` is appended; `to` is the stop index the stat links to.
 export const launchStats = [
-  { value: 3, suffix: '', label: 'Flagship projects', to: 2 },
-  { value: profile.leetcode.rating, suffix: '', label: 'LeetCode max rating', to: 1 },
-  { value: 600, suffix: '+', label: 'Problems solved', to: 1 },
-  { value: 2, suffix: '×', label: 'Hackathon finalist', to: 1 },
+  { value: 3, suffix: '', label: 'Flagship projects', short: 'Flagships', to: 2 },
+  { value: profile.leetcode.rating, suffix: '', label: 'LeetCode max rating', short: 'LeetCode', to: 1 },
+  { value: 600, suffix: '+', label: 'Problems solved', short: 'Solved', to: 1 },
+  { value: 2, suffix: '×', label: 'Hackathon finalist', short: 'Hackathons', to: 1 },
 ] as const

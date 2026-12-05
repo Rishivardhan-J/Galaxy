@@ -64,3 +64,14 @@ Mockups: `docs/mockups/launchpad-hero/v2-*.png` (v1 files kept for comparison).
 - **Role line:** prompt vertically centred with the role text; the caret is now a 2px beam.
 - Fix: `translate` is merged into `transform` by the CSS build, so offsets that combine with a `transform` must use `transform` only.
 - Tests: peek test updated for the shared card, new tether test. 21 e2e tests pass. Initial JS 163.7 KB gzip.
+
+### Hero console v3: bring to front, attract mode, phone tightening (same branch, awaiting approval)
+Mockups: `docs/mockups/launchpad-hero/v3-*.png` (v1 and v2 files kept for comparison).
+- **Bring to front:** locking a project swings its moon (spring, shortest path) to the front-left of the orbit, so the reticle is always on a visible moon and the tether is short and never crosses the planet. Reduced motion jumps instantly. Orbit rotation is suspended while locked.
+- **Occlusion-aware labels:** labels of moons behind the planet fade across the planet's disc instead of peeking out beside it. A hot moon's label moves below the reticle and drops its connector tick.
+- **Lock choreography:** tether draws in on each new target; the card plays a 1px scan sweep and content cross-fade; its header reads `LOCK 01/03 · 2026`.
+- **Attract mode** (`src/screens/useAttract.ts`): after 6s idle on desktop (>=1200px, fine pointer, no reduced motion, no overlay, not `navigator.webdriver`) it cycles the lock through the flagships every 3.4s. The first pointer, key, wheel or touch input stops it for the session; hover on a chip or moon is never cleared. `focusin` is deliberately not an input (App focuses the heading programmatically).
+- **Top bar at 1280px:** `Brief` and `01 / 05` no longer wrap (nowrap, tighter nav padding under 1360px). CSS only.
+- **Phones (<=767px):** Resume moves into the status row (the CTA copy is `display:none`, so one link in the a11y tree); mission chips share one row; stat labels use `short` names (Flagships, LeetCode, Solved, Hackathons; `launchStats[].short`); the name-orbit is hidden; planet may use 38vh.
+- Tests: `useAttract.test.ts` (3), e2e for lock-to-front, phone layout and topbar fit. 24 e2e and 18 unit tests pass. Initial JS 164.2 KB gzip.
+- Known: at 1440px the far-right moon's label can clip at the viewport edge while it passes there.

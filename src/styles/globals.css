@@ -122,7 +122,8 @@ h1, h2, h3, p { margin: 0; }
 .moon-tag { position: absolute; top: calc(100% + 14px); left: 50%; margin-left: 0; translate: -50% 0; white-space: nowrap; font: 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg); pointer-events: none; }
 .moon-tag::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 2px); width: 1px; height: 10px; background: var(--chip-border); }
 .moon-tag b { font-weight: 500; color: var(--muted); }
-.moon.hot .moon-tag { opacity: 1 !important; }
+.moon.hot .moon-tag { opacity: 1 !important; top: calc(100% + 22px); }
+.moon.hot .moon-tag::before { display: none; }
 .role-cycle { display: inline-block; min-height: 1.2em; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 clamp(8px, 2vh, 24px); padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .stats > li { border-left: 1px solid var(--line); }
@@ -672,3 +673,39 @@ html.rm .name-orbit i { animation: none; opacity: 1; left: 50%; top: 25%; }
 html.rm .role-caret, html.rm .btn:hover .arr, html.rm .btn:hover .arr::before, html.rm .btn:hover .dial-sweep, html.rm .resume:hover .dl { animation: none; }
 html.rm .tl-mark { animation: none; background-size: 100% 1px; }
 html.rm .peek-card, html.rm .resume .pdf, html.rm .moon::after, html.rm .stat-meter i, html.rm .tether { transition: none; }
+
+/* hero console v3: lock choreography, short labels, topbar fit */
+.top-right, .minimap, .count, .top-right .link-btn { white-space: nowrap; }
+@media (max-width: 1360px) {
+  .topbar { gap: 12px; }
+  .nav button { padding-left: clamp(10px, 1.2vw, 16px); padding-right: clamp(10px, 1.2vw, 16px); letter-spacing: 0.1em; }
+  .top-right { gap: 14px; }
+}
+.tether line { stroke-dasharray: 3 4; animation: tetherIn 380ms var(--ease-out) both; }
+@keyframes tetherIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.tether circle { animation: tetherDot 200ms 120ms both; }
+@keyframes tetherDot { from { opacity: 0; } }
+.peek-card { overflow: hidden; }
+.peek-scan { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--fg), transparent); opacity: 0; pointer-events: none; animation: peekScan 520ms var(--ease-out); }
+.peek-card.on > :not(.peek-scan) { animation: peekIn 260ms var(--ease-out); }
+@keyframes peekScan { 0% { top: 0; opacity: 0.9; } 100% { top: 100%; opacity: 0; } }
+@keyframes peekIn { from { opacity: 0.2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.lbl-short, .resume-m { display: none; }
+@media (max-width: 767px) {
+  .resume-m { display: inline-flex; margin-left: auto; }
+  .launch .cta .resume { display: none; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+  .name-orbit { display: none; }
+  .launch .planet-wrap { max-height: 38vh; }
+  .missions { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 6px; }
+  .missions li { min-width: 0; }
+  .missions button { width: 100%; min-height: 44px; padding: 0 10px; }
+  .m-glyph { display: none; }
+  .m-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .m-go { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tether line, .tether circle, .peek-scan, .peek-card.on > :not(.peek-scan) { animation: none; }
+}
+html.rm .tether line, html.rm .tether circle, html.rm .peek-scan, html.rm .peek-card.on > :not(.peek-scan) { animation: none; }

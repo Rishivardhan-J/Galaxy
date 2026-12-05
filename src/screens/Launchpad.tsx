@@ -6,6 +6,7 @@ import { launchStats, profile, roleCycle, taglineMarks } from '../content/profil
 import { flagships } from '../content/projects'
 import { HeroSystem } from '../features/planet/HeroSystem'
 import { useStore } from '../state/store'
+import { useAttract } from './useAttract'
 
 // Counts 0 -> `to` once the screen has finished its enter transition, so values never freeze mid-count.
 function useCountUp(to: number) {
@@ -21,13 +22,13 @@ function useCountUp(to: number) {
   return v
 }
 
-function Stat({ value, suffix, label, to }: { value: number; suffix: string; label: string; to: number }) {
+function Stat({ value, suffix, label, short, to }: { value: number; suffix: string; label: string; short: string; to: number }) {
   const travel = useStore((s) => s.travel)
   const v = useCountUp(value)
   return (
     <li>
       <button className={`stat${v === value ? ' done' : ''}`} onClick={() => travel(to)}>
-        <span className="label">{label}<i className="stat-go" aria-hidden="true">→</i></span>
+        <span className="label"><span className="lbl-long">{label}</span><span className="lbl-short" aria-hidden="true">{short}</span><i className="stat-go" aria-hidden="true">→</i></span>
         <span className="sr-only">{value}{suffix}, go to {to === 2 ? 'Star Systems' : 'Origin'}</span>
         <span className="stat-val" aria-hidden="true" style={{ minWidth: `${String(value).length + suffix.length}ch` }}>{v}{suffix}</span>
         <span className="stat-meter" aria-hidden="true"><i style={{ transform: `scaleX(${value ? v / value : 1})` }} /></span>
@@ -95,7 +96,8 @@ function Peek({ hot }: { hot: string | null }) {
   const p = flagships[i]
   return (
     <div className={`peek-card${hot ? ' on' : ''}`} aria-hidden="true">
-      <span className="peek-top"><span className="label">{String(i + 1).padStart(2, '0')} · {p.year}</span><span className="kbd">↵</span></span>
+      <span className="peek-scan" key={last.current} />
+      <span className="peek-top"><span className="label">LOCK {String(i + 1).padStart(2, '0')}/{String(flagships.length).padStart(2, '0')} · {p.year}</span><span className="kbd">↵</span></span>
       <strong>{p.name}</strong>
       <span className="peek-sum">{p.summary}</span>
       <span className="peek-chips">{p.stack.slice(0, 3).map((t) => <span key={t} className="label">{t}</span>)}</span>
@@ -133,7 +135,7 @@ function Tether({ hot }: { hot: string | null }) {
     loop()
     return () => cancelAnimationFrame(raf)
   }, [hot])
-  return <svg ref={svg} className={`tether${hot ? ' on' : ''}`} aria-hidden="true"><line ref={line} /><circle ref={dot} r="2.5" /></svg>
+  return <svg ref={svg} key={hot ?? 'none'} className={`tether${hot ? ' on' : ''}`} aria-hidden="true"><line ref={line} /><circle ref={dot} r="2.5" /></svg>
 }
 
 // A tiny banded sphere that echoes the project's planet.
@@ -148,11 +150,17 @@ function Glyph({ bands }: { bands: number }) {
   )
 }
 
+const flagshipSlugs = flagships.map((p) => p.slug)
+
 export function Launchpad() {
   const travel = useStore((s) => s.travel)
   const openCase = useStore((s) => s.openCase)
   const setOverlay = useStore((s) => s.setOverlay)
   const [hot, setHot] = useState<string | null>(null)
+  const reduced = useStore((s) => s.reducedMotion)
+  const idle = useStore((s) => s.status === 'idle' && s.phase === 'site' && s.overlay === null)
+  const wide = typeof window !== 'undefined' && matchMedia('(min-width: 1200px) and (pointer: fine)').matches
+  useAttract(idle && wide && !reduced && !navigator.webdriver, flagshipSlugs, setHot)
   const size = typeof window !== 'undefined' && window.innerWidth < 768 ? 120 : window.innerWidth < 960 ? 150 : Math.min(300, Math.round(window.innerHeight * 0.3))
   return (
     <Screen>
@@ -166,6 +174,7 @@ export function Launchpad() {
               <span className="chip-short" aria-hidden="true">{profile.availabilityShort}</span>
             </span>
             <span className="label ident">{profile.identity}</span>
+            <a className="link-btn resume-m" href={profile.resume} download>Resume ↓</a>
           </Item>
           <h1 className="display" data-heading tabIndex={-1}>
             <span className="name-wrap">
@@ -213,7 +222,7 @@ export function Launchpad() {
       </div>
       <Item>
         <ul className="stats" aria-label="Highlights">
-          {launchStats.map((s) => <Stat key={s.label} value={s.value} suffix={s.suffix} label={s.label} to={s.to} />)}
+          {launchStats.map((s) => <Stat key={s.label} value={s.value} suffix={s.suffix} label={s.label} short={s.short} to={s.to} />)}
         </ul>
       </Item>
     </Screen>
