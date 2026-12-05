@@ -43,3 +43,24 @@ Starfield/warp re-sync, shared-layout title morph, planet hover tooltips, Copy-b
 - **Mobile fixes:** Resume no longer overlaps the stats, the status chip is one line (`availabilityShort`), the planet is smaller, the tagline is hidden at <=767px, and stats are hidden on phones shorter than 720px.
 - **Cleanup:** removed the duplicate "Commands" key hint, which the bottom bar already shows. The key hint hides at heights <=820px.
 - Tests: 5 new e2e tests (mission index, stat links, reduced-motion stats, axe at desktop and mobile). Initial JS 162.5 KB gzip.
+
+## Hero console (Launchpad text column) — branch `feat/hero-console`, awaiting approval
+Mockups: `docs/mockups/launchpad-hero/` (desktop at rest, desktop with name gravity + dossier peek, 1280x720, 390x844).
+All additions are height-neutral (the h1 stays one line, nothing new in the flow).
+- **Identity row:** `B.E. CSE · SECE · '28` beside the status chip (hidden under 1200px).
+- **Name:** letters near the pointer lift (`gravity` prop on `SplitText`, rAF loop using the `translate` property, fine pointers only). A hairline orbit arc draws under the name, with a satellite dot travelling along it.
+- **Role line:** terminal prompt `~/rj ❯` plus a blinking block caret; the decode effect is kept.
+- **Tagline:** "data model" and "last pixel" (`taglineMarks` in `profile.ts`) get underlines that draw in sequence.
+- **CTAs:** arrow thrust with trail on View work, a dial icon that sweeps on 60-second brief, a download-drop arrow and PDF tag on Resume. `data-cursor` labels ("Launch", "60s") use the existing cursor label feature.
+- **Mission chips:** mini banded-planet glyphs; hover, focus or moon-hover opens a dossier peek (name, summary, stack, Enter hint) linked with `aria-describedby`. Hidden on coarse pointers and phones.
+- Reduced motion shows every final state. Initial JS 163.4 KB gzip.
+
+### Hero console v2: target lock (same branch, awaiting approval)
+Mockups: `docs/mockups/launchpad-hero/v2-*.png` (v1 files kept for comparison).
+- **One shared dossier card** replaces the per-chip peeks. At >=1200px wide it sits in the empty band to the right of the chips (compact on viewports <=820px tall); below 1200px it opens above the chips. Chips keep an `aria-describedby` summary (sr-only), so the card itself is `aria-hidden`.
+- **Tether:** a dashed hairline from the card to the hot moon, tracked per frame by a rAF loop while a project is hot (the moon is found through `data-slug`). Desktop fine pointers only.
+- **Reticle:** the hot moon gets four corner brackets that snap in, replacing the circular ring. The expanded moon label (`.moon-more`) is removed, which also fixes its right-edge clipping.
+- **Stat meters** settle to a quiet hairline after the count-up and light up again on hover or focus.
+- **Role line:** prompt vertically centred with the role text; the caret is now a 2px beam.
+- Fix: `translate` is merged into `transform` by the CSS build, so offsets that combine with a `transform` must use `transform` only.
+- Tests: peek test updated for the shared card, new tether test. 21 e2e tests pass. Initial JS 163.7 KB gzip.

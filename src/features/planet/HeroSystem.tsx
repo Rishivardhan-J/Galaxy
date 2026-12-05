@@ -26,6 +26,7 @@ function Moon({ p, i, angle, rx, ry, size, hot, reduced, onHot }: MoonProps) {
   return (
     <motion.button
       className={`moon${hot ? ' hot' : ''}`}
+      data-slug={p.slug}
       style={{ x, y, scale, zIndex: z, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2 }}
       onClick={() => openCase(p.slug)}
       onPointerEnter={() => onHot(p.slug)}
@@ -51,7 +52,6 @@ function Moon({ p, i, angle, rx, ry, size, hot, reduced, onHot }: MoonProps) {
         transition={{ delay: delay + 0.2 }}
       >
         <b>{String(i + 1).padStart(2, '0')}</b> · {p.short}
-        <span className="moon-more">{p.year} · {p.stack[0]} · Open →</span>
       </motion.span>
       <span className="sr-only">, open case study</span>
     </motion.button>

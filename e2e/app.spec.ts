@@ -149,6 +149,28 @@ test.describe('launchpad 10x', () => {
     await expect(page).toHaveURL(/#star-systems\/crime-analytics/)
   })
 
+  test('focusing a mission chip shows its dossier peek', async ({ page }) => {
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    const chip = page.getByRole('list', { name: 'Flagship projects' }).getByRole('button').first()
+    await chip.focus()
+    const peek = page.locator('.peek-card')
+    await expect(peek).toBeVisible()
+    await expect(peek).toContainText(/crime intelligence/i)
+    await expect(chip).toHaveAccessibleDescription(/crime intelligence/i)
+  })
+
+  test('target lock draws a tether to the hot moon on wide screens', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/#launchpad')
+    await expect(page.locator('h1[data-heading]')).toBeFocused()
+    await page.getByRole('list', { name: 'Flagship projects' }).getByRole('button').nth(1).focus()
+    await expect(page.locator('.tether.on')).toBeVisible()
+    await expect(page.locator('.moon.hot')).toHaveCount(1)
+    const x2 = await page.locator('.tether line').getAttribute('x2')
+    expect(Number(x2)).toBeGreaterThan(400)
+  })
+
   test('stats link to their stops', async ({ page }) => {
     await page.goto('/#launchpad')
     await expect(page.locator('h1[data-heading]')).toBeFocused()
