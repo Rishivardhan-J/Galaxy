@@ -76,8 +76,8 @@ export function StarSystems() {
             </div>
             <div className="actions">
               {sel.problem && <button className="btn btn-primary" onClick={() => openCase(sel.slug)}>Open mission →</button>}
-              {sel.repoUrl ? <a className="btn btn-secondary" href={sel.repoUrl} target="_blank" rel="noreferrer">Repo ↗</a> : <span className="btn btn-secondary" aria-disabled="true">Repo private</span>}
-              {sel.liveUrl ? <a className="btn btn-secondary" href={sel.liveUrl} target="_blank" rel="noreferrer">Live demo ↗</a> : <span className="btn btn-secondary" aria-disabled="true">Live demo soon</span>}
+              {sel.repoUrl ? <a className="btn btn-secondary" href={sel.repoUrl} target="_blank" rel="noreferrer">Repo ↗</a> : <span className="btn btn-secondary" aria-disabled="true" title="Source is private">Repo private</span>}
+              {sel.liveUrl ? <a className="btn btn-secondary" href={sel.liveUrl} target="_blank" rel="noreferrer">Live demo ↗</a> : <span className="btn btn-secondary" aria-disabled="true" title="Not deployed yet">Live demo soon</span>}
             </div>
           </div>
         </motion.div>

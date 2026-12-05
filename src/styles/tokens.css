@@ -26,4 +26,41 @@
   --star-dim: #8a8a8a;
   --pad: clamp(16px, 4vw, 64px);
   --ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* surfaces (monochrome alpha) */
+  --surface-1: rgba(255, 255, 255, 0.025);
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --surface-3: #0a0a0a;
+  --surface-hover: #141414;
+  --hl: rgba(255, 255, 255, 0.14);
+  --glow-s: 0 0 14px rgba(255, 255, 255, 0.18);
+  --glow-m: 0 0 28px rgba(255, 255, 255, 0.3);
+  --ink-on-fg-soft: #333333;
+
+  /* type scale */
+  --fs-label: 12px;
+  --fs-micro: 11px;
+  --fs-body: clamp(15px, 1.2vw, 18px);
+  --fs-h3: clamp(20px, 3.1vh, 30px);
+  --fs-display-m: clamp(32px, 4vw, 60px);
+  --fs-display-l: clamp(36px, 4.6vw, 70px);
+  --fs-display-xl: clamp(52px, 8.2vw, 136px);
+
+  /* radius + spacing */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* motion (JS-side lock timing stays in src/state/store.ts: TRANSITION_MS / REDUCED_MS) */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 500ms;
+  --dur-warp: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

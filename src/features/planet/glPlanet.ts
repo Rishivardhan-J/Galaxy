@@ -4,6 +4,7 @@ const VERT = `attribute vec2 p; varying vec2 uv; void main(){ uv=p; gl_Position=
 const FRAG = `precision mediump float;
 varying vec2 uv;
 uniform float t, seed, bands, ring, tilt, R;
+uniform vec2 lp;
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))+seed)*43758.5453); }
 float n(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
@@ -27,7 +28,7 @@ void main(){
     float surf = fbm(sp*2.2 + seed) ;
     float band = .5 + .5*sin(sp.y*bands*3. + surf*4.);
     float tex = mix(surf, band, .55);
-    vec3 L = normalize(vec3(-.55,.5,.7));
+    vec3 L = normalize(vec3(lp, .7));
     float d = clamp(dot(nrm, L), 0., 1.);
     float rim = pow(1. - z, 3.);
     col = clamp(pow(d, .8) * (.35 + .75*tex) + rim*.25, 0., 1.);
@@ -49,7 +50,8 @@ void main(){
 }`
 
 export interface PlanetParams { seed: number; bands: number; ring: boolean; tilt: number }
-interface Slot { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; params: PlanetParams; size: number }
+interface Slot { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; params: PlanetParams; size: number; light: [number, number] }
+const DEFAULT_LIGHT: [number, number] = [-0.55, 0.5]
 
 let gl: WebGLRenderingContext | null = null
 let glCanvas: HTMLCanvasElement | null = null
@@ -75,7 +77,7 @@ export function glSupported() {
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    U = Object.fromEntries(['t', 'seed', 'bands', 'ring', 'tilt', 'R'].map((n) => [n, gl!.getUniformLocation(prog!, n)]))
+    U = Object.fromEntries(['t', 'seed', 'bands', 'ring', 'tilt', 'R', 'lp'].map((n) => [n, gl!.getUniformLocation(prog!, n)]))
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     return (supported = true)
   } catch { return (supported = false) }
@@ -89,6 +91,7 @@ function renderSlot(s: Slot, time: number) {
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
   gl.uniform1f(U.t, time); gl.uniform1f(U.seed, s.params.seed); gl.uniform1f(U.bands, s.params.bands)
   gl.uniform1f(U.ring, s.params.ring ? 1 : 0); gl.uniform1f(U.tilt, s.params.tilt); gl.uniform1f(U.R, s.params.ring ? 0.5 : 0.96)
+  gl.uniform2f(U.lp, s.light[0], s.light[1])
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   s.ctx.clearRect(0, 0, px, px)
   s.ctx.drawImage(glCanvas, 0, 0)
@@ -107,10 +110,15 @@ if (typeof document !== 'undefined') document.addEventListener('visibilitychange
 
 export function setPlanetAnimation(on: boolean) { animate = on; sync(); if (!on) slots.forEach((s) => renderSlot(s, 4)) }
 
+// Move the light for one planet; the next animation frame picks it up.
+export function setPlanetLight(canvas: HTMLCanvasElement, x: number, y: number) {
+  for (const s of slots) if (s.canvas === canvas) s.light = [x, y]
+}
+
 export function registerPlanet(canvas: HTMLCanvasElement, params: PlanetParams, size: number) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = canvas.height = Math.round(size * dpr)
-  const slot: Slot = { canvas, ctx: canvas.getContext('2d')!, params, size }
+  const slot: Slot = { canvas, ctx: canvas.getContext('2d')!, params, size, light: DEFAULT_LIGHT }
   slots.add(slot)
   renderSlot(slot, 4)
   sync()

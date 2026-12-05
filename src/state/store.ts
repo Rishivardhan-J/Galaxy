@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { buildHash, parseHash, type Route } from './route'
 
-export const TRANSITION_MS = 260
+export const TRANSITION_MS = 420
 export const REDUCED_MS = 120
 
 type Overlay = null | 'brief' | 'palette'
