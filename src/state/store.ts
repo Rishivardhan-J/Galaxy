@@ -32,6 +32,7 @@ interface State {
   hyperAt: number
   overlay: Overlay
   caseStudy: { slug: string; page: number } | null
+  caseOrigin: { x: number; y: number } | null
   selected: string
   reducedMotion: boolean
   wheelTravel: boolean
@@ -50,6 +51,13 @@ interface State {
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined
+
+// Last pointer-down position; a case study opened right after a click grows from that point.
+let lastDown = { x: 0, y: 0, t: -1e9 }
+if (typeof window !== 'undefined') {
+  addEventListener('pointerdown', (e) => { lastDown = { x: e.clientX, y: e.clientY, t: performance.now() } }, { capture: true, passive: true })
+}
+const recentPointer = () => (performance.now() - lastDown.t < 700 ? { x: lastDown.x, y: lastDown.y } : null)
 
 const setHash = (r: Route) => {
   const h = buildHash(r)
@@ -77,6 +85,7 @@ export const useStore = create<State>((set, get) => ({
   hyperAt: -1e9,
   overlay: null,
   caseStudy: null,
+  caseOrigin: null,
   selected: 'crime-analytics',
   reducedMotion: false,
   wheelTravel: true,
@@ -98,7 +107,10 @@ export const useStore = create<State>((set, get) => ({
     setHash({ index: t })
   },
 
-  openCase: (slug, page = 0) => setHash({ index: 2, slug, page }),
+  openCase: (slug, page = 0) => {
+    if (!get().caseStudy) set({ caseOrigin: recentPointer() })
+    setHash({ index: 2, slug, page })
+  },
   closeCase: () => setHash({ index: 2 }),
 
   applyRoute: (r) => {

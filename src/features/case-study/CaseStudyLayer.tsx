@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { CASE_PAGES, getProject } from '../../content/projects'
 import { useStore } from '../../state/store'
@@ -13,6 +13,8 @@ export default function CaseStudyLayer({ cs }: { cs: { slug: string; page: numbe
   const openCase = useStore((s) => s.openCase)
   const closeCase = useStore((s) => s.closeCase)
   const reduced = useStore((s) => s.reducedMotion)
+  const [origin] = useState(() => useStore.getState().caseOrigin ?? { x: innerWidth / 2, y: innerHeight / 2 })
+  const portal = (r: number | string) => `circle(${typeof r === 'number' ? `${r}px` : r} at ${origin.x}px ${origin.y}px)`
   const p = getProject(cs.slug)!
   const ref = useRef<HTMLDivElement>(null)
   useFocusTrap(ref)
@@ -33,17 +35,16 @@ export default function CaseStudyLayer({ cs }: { cs: { slug: string; page: numbe
       role="dialog"
       aria-modal="true"
       aria-label={`${p.name} case study`}
-      initial={reduced ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
+      initial={reduced ? false : { opacity: 0, clipPath: portal(0) }}
+      animate={reduced ? { opacity: 1 } : { opacity: 1, clipPath: portal('150%'), transition: { duration: 0.55, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.2 } } }}
+      exit={reduced ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, clipPath: portal(0), transition: { duration: 0.4, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.4, ease: 'easeIn' } } }}
     >
       <div className="case-head">
         <p className="label">Mission · {p.name} · page {String(page + 1).padStart(2, '0')}/04</p>
         <i className="case-progress" aria-hidden="true" style={{ ['--p' as string]: (page + 1) / CASE_PAGES.length }} />
         <button className="link-btn" onClick={closeCase}>Close <span className="kbd">Esc</span></button>
       </div>
-      <motion.div key={`${cs.slug}-${page}`} className="case-body" initial={reduced ? false : { opacity: 0, x: 32 * dir }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: [0.65, 0, 0.35, 1] }}>
+      <motion.div key={`${cs.slug}-${page}`} className="case-body" initial={reduced ? false : { opacity: 0, x: 32 * dir }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease: [0.65, 0, 0.35, 1], delay: page === 0 && !reduced ? 0.15 : 0 }}>
         <div>
           <p className="label">{TITLES[page]}</p>
           <h2 className="display" data-case-heading tabIndex={-1}>{TITLES[page]}</h2>

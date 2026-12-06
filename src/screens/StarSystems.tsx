@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { motion } from 'motion/react'
 import { Screen } from '../components/Motion'
 import { CASE_PAGES, projects } from '../content/projects'
@@ -14,6 +15,9 @@ export function StarSystems() {
   const reduced = useStore((s) => s.reducedMotion)
   const idx = Math.max(0, projects.findIndex((p) => p.slug === selected))
   const sel = projects[idx]
+  const prev = useRef(idx)
+  const dir = idx === prev.current ? 1 : (idx - prev.current + projects.length) % projects.length <= projects.length / 2 ? 1 : -1
+  prev.current = idx
   const step = (d: number) => select(projects[(idx + d + projects.length) % projects.length].slug)
 
   return (
@@ -23,9 +27,9 @@ export function StarSystems() {
         <motion.div
           key={sel.slug}
           className="dossier scroll-panel"
-          initial={reduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduced ? false : { opacity: 0, x: 28 * dir }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="dos-id">
             <div className="dos-top">

@@ -105,7 +105,7 @@ export function ProgressLine() {
   return (
     <>
       <div className="progress-track" aria-hidden="true" />
-      <div className="progress" style={{ width: `${(index + 1) * 20}%` }} aria-hidden="true" />
+      <div className="progress" style={{ transform: `scaleX(${(index + 1) / 5})` }} aria-hidden="true" />
     </>
   )
 }
