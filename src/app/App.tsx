@@ -13,6 +13,7 @@ import { STOPS } from '../state/route'
 import { syncFromHash, useStore } from '../state/store'
 import { startHum, stopHum, whoosh } from '../features/sound/audio'
 import { useInput } from './useInput'
+import { useMagnetic } from '../components/useMagnetic'
 
 const CaseStudyLayer = lazy(() => import('../features/case-study/CaseStudyLayer'))
 const BriefOverlay = lazy(() => import('../features/brief/BriefOverlay'))
@@ -35,6 +36,7 @@ export default function App() {
   const [fine] = useState(() => matchMedia('(pointer: fine)').matches)
 
   useInput()
+  useMagnetic()
   useInitState()
 
   // after each transition: title, focus the new heading, live-region announcement

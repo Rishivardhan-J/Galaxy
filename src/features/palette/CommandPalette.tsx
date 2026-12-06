@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
+import { panelMotion } from '../../components/panelMotion'
 import { profile } from '../../content/profile'
 import { projects } from '../../content/projects'
 import { STOPS } from '../../state/route'
@@ -59,7 +60,7 @@ export default function CommandPalette() {
 
   return (
     <motion.div className="overlay" style={{ alignItems: 'start', paddingTop: '12vh' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
-      <div ref={ref} className="panel" role="dialog" aria-modal="true" aria-label="Command palette" onClick={(e) => e.stopPropagation()} onKeyDown={onKey}>
+      <motion.div ref={ref} className="panel" {...panelMotion(useStore.getState().reducedMotion)} role="dialog" aria-modal="true" aria-label="Command palette" onClick={(e) => e.stopPropagation()} onKeyDown={onKey}>
         <input
           autoFocus className="pal-input" placeholder="Type a command or a place…" value={q} onChange={(e) => setQ(e.target.value)}
           role="combobox" aria-expanded="true" aria-controls="pal-list" aria-activedescendant={results[i] ? `pal-${results[i].id}` : undefined} aria-label="Search commands"
@@ -76,7 +77,7 @@ export default function CommandPalette() {
           {!results.length && <li className="label" style={{ padding: 12 }}>No signal.</li>}
         </ul>
         <p className="pal-foot label" aria-hidden="true"><span><kbd className="kbd">↑↓</kbd> move</span><span><kbd className="kbd">↵</kbd> run</span><span><kbd className="kbd">Esc</kbd> close</span></p>
-      </div>
+      </motion.div>
     </motion.div>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
+import { panelMotion } from '../../components/panelMotion'
 import { profile } from '../../content/profile'
 import { flagships } from '../../content/projects'
 import { useStore } from '../../state/store'
@@ -18,7 +19,7 @@ export default function BriefOverlay() {
   const close = () => setOverlay(null)
   return (
     <motion.div className="overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
-      <div ref={ref} className="panel" role="dialog" aria-modal="true" aria-labelledby="brief-h" onClick={(e) => e.stopPropagation()}>
+      <motion.div ref={ref} className="panel" {...panelMotion(useStore.getState().reducedMotion)} role="dialog" aria-modal="true" aria-labelledby="brief-h" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="label">60-second brief</span>
           <button className="link-btn" onClick={close}>Close <span className="kbd">Esc</span></button>
@@ -45,7 +46,7 @@ export default function BriefOverlay() {
           <button className="btn btn-secondary btn-sm" onClick={() => { close(); travel(4) }}>Contact →</button>
           <button className="btn btn-secondary btn-sm" onClick={copy}>{copied ? 'Email copied ✓' : 'Copy email'}</button>
         </div>
-      </div>
+      </motion.div>
     </motion.div>
   )
 }
