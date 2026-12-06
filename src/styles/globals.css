@@ -770,3 +770,10 @@ html.rm .beacon-drawer, html.rm .beacon-inner, html.rm .ident-term::after, html.
 .dossier > :nth-child(3) { animation-delay: 120ms; }
 @keyframes blockIn { from { opacity: 0; transform: translateY(8px); } }
 html.rm .dossier > *, html.rm .progress { animation: none; transition: none; }
+
+/* motion pass 2: masked paragraph reveal + meter fill stagger */
+.reveal { animation: maskIn 650ms var(--ease-out) calc(var(--dl, 0ms) + 380ms) both; }
+@keyframes maskIn { from { clip-path: inset(0 0 100% 0); transform: translateY(10px); } to { clip-path: inset(-8px); transform: none; } }
+.meter i { transition: background 280ms var(--ease-out) calc(var(--k, 0) * 30ms); }
+html.rm .reveal { animation: none; }
+html.rm .meter i { transition: none; }

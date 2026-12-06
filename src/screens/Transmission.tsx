@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { DecodeLabel } from '../components/DecodeLabel'
 import { Item, Screen } from '../components/Motion'
 import { SplitText } from '../components/SplitText'
 import { profile } from '../content/profile'
@@ -36,10 +37,10 @@ export function Transmission() {
       <div className="ripples" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="signal scroll-panel">
         <div className="signal-lead">
-          <p className="label">05 · Transmission</p>
+          <DecodeLabel text="05 · Transmission" />
           <h2 className="display" data-heading tabIndex={-1}><SplitText text="Send a signal." /></h2>
           <Item>
-            <p className="body">
+            <p className="body reveal">
               Internships, full-time roles, or a project worth building together. Pick a channel and the message finds me.
             </p>
           </Item>

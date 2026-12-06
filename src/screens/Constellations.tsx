@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DecodeLabel } from '../components/DecodeLabel'
 import { motion } from 'motion/react'
 import { Item, Screen } from '../components/Motion'
 import { SplitText } from '../components/SplitText'
@@ -26,7 +27,7 @@ export function Constellations() {
         <div className="const-map">
           <div className="const-head">
             <div>
-              <p className="label">04 · Constellations</p>
+              <DecodeLabel text="04 · Constellations" />
               <h2 className="display" data-heading tabIndex={-1}><SplitText text="Skills, mapped." /></h2>
             </div>
             <ul className="legend label" aria-hidden="true">
@@ -76,7 +77,7 @@ export function Constellations() {
           <p className="label">{skill.group === 'core' ? 'Core skill' : 'Related'} · {hover && hover !== pinned ? 'preview' : 'selected'}</p>
           <h3>{skill.label}</h3>
           <div className="meter" role="img" aria-label={`Used in ${used.length} of ${maxUse} possible projects`}>
-            {Array.from({ length: maxUse }, (_, i) => <i key={i} className={i < used.length ? 'full' : ''} />)}
+            {Array.from({ length: maxUse }, (_, i) => <i key={i} className={i < used.length ? 'full' : ''} style={{ ['--k' as string]: i }} />)}
             <span className="label">{used.length} project{used.length === 1 ? '' : 's'}</span>
           </div>
           {used.length ? (
