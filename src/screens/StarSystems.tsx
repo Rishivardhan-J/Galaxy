@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { DecodeLabel } from '../components/DecodeLabel'
 import { motion } from 'motion/react'
 import { Screen } from '../components/Motion'
 import { CASE_PAGES, projects } from '../content/projects'
@@ -33,7 +34,7 @@ export function StarSystems() {
         >
           <div className="dos-id">
             <div className="dos-top">
-              <p className="label">03 · Mission {String(idx + 1).padStart(2, '0')} · {sel.tier} · {sel.year}</p>
+              <DecodeLabel text={`03 · Mission ${String(idx + 1).padStart(2, '0')} · ${sel.tier} · ${sel.year}`} />
               <div className="stepper" role="group" aria-label="Browse projects">
                 <button onClick={() => step(-1)} aria-label="Previous project">‹</button>
                 <span className="label" aria-live="polite">{String(idx + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
@@ -41,7 +42,7 @@ export function StarSystems() {
               </div>
             </div>
             <h2 className="display" data-heading tabIndex={-1}>{sel.name}</h2>
-            <p className="body">{sel.summary}</p>
+            <p className="body reveal">{sel.summary}</p>
           </div>
 
           <div className="dos-brief">

@@ -1,4 +1,5 @@
 import type { PointerEvent } from 'react'
+import { DecodeLabel } from '../components/DecodeLabel'
 import { Item, Screen } from '../components/Motion'
 import { SplitText } from '../components/SplitText'
 import { credentials, timeline } from '../content/profile'
@@ -31,7 +32,7 @@ export function Origin() {
       <div className="origin">
         <div className="origin-left">
           <div>
-            <p className="label">02 · Origin</p>
+            <DecodeLabel text="02 · Origin" />
             <h2 className="display" data-heading tabIndex={-1} style={{ marginTop: 16 }}>
               <SplitText text="The best way to learn is by building." />
             </h2>
