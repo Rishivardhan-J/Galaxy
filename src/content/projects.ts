@@ -2,6 +2,7 @@ import { projectSchema, type Project } from './schema'
 export type { Project }
 
 // Case-study copy is drafted from the resume and PRD summaries. Refine with real detail.
+// TODO: optional `role`, `highlights` (max 3) and `metrics` (max 3 label/value pairs) render on Star Systems when set; add real values only.
 // TODO: add liveUrl for all three flagships, and repoUrl for Transit, HarvestPro, TrackIt.
 const raw: Project[] = [
   {

@@ -17,6 +17,9 @@ export const projectSchema = z.object({
   liveUrl: z.string().url().optional(),
   repoUrl: z.string().url().optional(),
   year: z.number(),
+  role: z.string().optional(),
+  highlights: z.array(z.string()).max(3).optional(),
+  metrics: z.array(z.object({ label: z.string(), value: z.string() })).max(3).optional(),
   planet: z.object({ seed: z.number(), bands: z.number(), ring: z.boolean(), tilt: z.number().default(0.3) }),
 })
 export type Project = z.infer<typeof projectSchema>

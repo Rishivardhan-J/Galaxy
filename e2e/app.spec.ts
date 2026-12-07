@@ -132,6 +132,40 @@ test('star systems: brief steps open the matching case-study page', async ({ pag
   await expect(page).toHaveURL(/crime-analytics\/architecture$/)
 })
 
+test('star systems: rail tick selects a project', async ({ page }) => {
+  await page.goto('/#star-systems')
+  await page.getByRole('button', { name: /^03 HarvestPro/ }).click()
+  await expect(page.locator('.dossier h2')).toContainText('HarvestPro')
+})
+
+test('star systems: dragging the orbit selects another project', async ({ page }) => {
+  await page.goto('/#star-systems')
+  await settle(page)
+  const box = (await page.locator('.orbit3').boundingBox())!
+  const y = box.y + box.height * 0.2
+  await page.mouse.move(box.x + box.width * 0.3, y)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.55, y, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.locator('.dossier h2')).not.toContainText('Crime Analytics')
+})
+
+test('star systems: Side filter skips flagships on arrow keys', async ({ page }) => {
+  await page.goto('/#star-systems')
+  await expect(page.locator('h2[data-heading]')).toBeFocused()
+  await page.getByRole('button', { name: 'Side', exact: true }).click()
+  await expect(page.locator('.dossier h2')).toContainText('TrackIt')
+  await page.getByRole('radio', { name: /TrackIt/ }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.dossier h2')).toContainText('Bench')
+})
+
+test('star systems: hovering a flight-plan step previews that page', async ({ page }) => {
+  await page.goto('/#star-systems')
+  await page.locator('.steps button', { hasText: 'approach' }).hover()
+  await expect(page.locator('.brief-label')).toContainText('approach')
+})
+
 test('constellations link lands on the right planet', async ({ page }) => {
   await page.goto('/#constellations')
   await page.getByRole('button', { name: /MongoDB/ }).click()
