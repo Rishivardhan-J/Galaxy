@@ -323,3 +323,17 @@ test('3D planets load lazily on Star Systems and can be turned off', async ({ pa
   // still a radiogroup of labelled radios: 3D adds no accessible content
   await expect(page.getByRole('radio')).toHaveCount(6)
 })
+
+test('Launchpad hero planet goes 3D and leans with the pointer without changing the page', async ({ page }) => {
+  await page.goto('/?3d=keep#launchpad')
+  await expect(page.locator('.hero-core canvas')).toHaveCount(1)
+  await page.waitForTimeout(3500) // lazy 3D swap, then idle
+  const shot = () => page.locator('.hero-core canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await page.mouse.move(20, 20, { steps: 5 }); await page.waitForTimeout(1500)
+  const a = await shot()
+  await page.mouse.move(1400, 880, { steps: 5 }); await page.waitForTimeout(1500)
+  expect(await shot()).not.toBe(a)
+  // decorative: moons stay the only interactive children of the hero system
+  await expect(page.locator('.hero-core canvas')).toHaveAttribute('style', /./)
+  await expect(page.locator('.hero-sys button.moon')).toHaveCount(3)
+})

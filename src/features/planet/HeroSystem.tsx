@@ -4,6 +4,7 @@ import { flagships, projects, type Project } from '../../content/projects'
 import { useStore } from '../../state/store'
 import { Planet } from './Planet'
 import { setPlanetLight } from './glPlanet'
+import { useRenderer3d } from './use3d'
 
 const STEP = (Math.PI * 2) / flagships.length
 const LIGHT_HOME = [-0.55, 0.5] as const
@@ -79,6 +80,7 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
   const lx = useSpring(px, { stiffness: 60, damping: 20 })
   const ly = useSpring(py, { stiffness: 60, damping: 20 })
   const wrap = useRef<HTMLDivElement>(null)
+  const r3 = useRenderer3d(true)
   const [over, setOver] = useState(false)
   const small = size < 220
   const paused = over || hot !== null
@@ -125,11 +127,14 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
     if (reduced || !matchMedia('(pointer: fine)').matches) return
     const push = () => {
       const c = wrap.current?.querySelector<HTMLCanvasElement>('.hero-core canvas')
-      if (c) setPlanetLight(c, LIGHT_HOME[0] + lx.get() * 0.7, LIGHT_HOME[1] - ly.get() * 0.7)
+      if (!c) return
+      const x = LIGHT_HOME[0] + lx.get() * 0.7, y = LIGHT_HOME[1] - ly.get() * 0.7
+      if (r3) { r3.setLight(c, x, y); r3.setTilt(c, lx.get(), ly.get()) } // 3D: the sphere leans with the pointer
+      else setPlanetLight(c, x, y)
     }
     const offs = [lx.on('change', push), ly.on('change', push)]
     return () => offs.forEach((off) => off())
-  }, [reduced, lx, ly])
+  }, [reduced, lx, ly, r3])
 
   const rx = size * (small ? 0.95 : 1.15)
   const ry = size * 0.42
@@ -159,7 +164,7 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Planet params={projects[0].planet} size={size} />
+          <Planet params={projects[0].planet} size={size} three />
         </motion.div>
       </div>
       <svg className="hero-orbit front" viewBox={vb} aria-hidden="true">

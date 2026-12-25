@@ -16,7 +16,7 @@ for (const slow of [1, 6]) {
   await page.addInitScript(() => sessionStorage.setItem('galaxy-booted', '1'))
   const cdp = await ctx.newCDPSession(page)
   await cdp.send('Performance.enable')
-  await page.goto(`${base}/${query}#star-systems`)
+  await page.goto(`${base}/${query}#${process.argv[5] ?? 'star-systems'}`)
   await page.waitForTimeout(3500)
   if (slow > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow })
   const fps = await page.evaluate(() => new Promise((res) => {
@@ -26,7 +26,7 @@ for (const slow of [1, 6]) {
   }))
   await cdp.send('HeapProfiler.collectGarbage').catch(() => {})
   const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]))
-  const info = await page.evaluate(() => ({ canvases: document.querySelectorAll('.orb canvas').length, hud: document.querySelector('.hud')?.textContent ?? '' }))
+  const info = await page.evaluate(() => ({ canvases: document.querySelectorAll('.orb canvas, .hero-core canvas').length, hud: document.querySelector('.hud')?.textContent ?? '' }))
   out.push({ cpu: `${slow}x`, fps: +fps.toFixed(1), heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1), nodes: m.Nodes, errors: errors.length, ...info })
   await ctx.close()
 }

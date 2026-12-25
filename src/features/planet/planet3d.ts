@@ -74,7 +74,7 @@ void main(){
 
 interface Slot {
   canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; params: PlanetParams
-  px: number; light: [number, number]; visible: boolean; io: IntersectionObserver | null
+  px: number; light: [number, number]; look: [number, number]; visible: boolean; io: IntersectionObserver | null
 }
 
 let gl: WebGLRenderingContext | null = null
@@ -158,12 +158,16 @@ function dispose() {
   gl = null; glCanvas = null; prog = null; bufs = []
 }
 
-// Rz(tilt) * Rx(incline), column-major
-function orientation(tilt: number): Float32Array {
+// Rx(look.y) * Ry(look.x) * Rz(tilt) * Rx(incline), column-major. `look` is the pointer lean, -1..1.
+const LEAN = 0.17 // about 10 degrees at the edge of the screen
+function orientation(tilt: number, lx: number, ly: number): Float32Array {
   const ci = Math.cos(INCLINE), si = Math.sin(INCLINE), ct = Math.cos(tilt), st = Math.sin(tilt)
+  const cy = Math.cos(lx * LEAN), sy = Math.sin(lx * LEAN), cx = Math.cos(ly * LEAN), sx = Math.sin(ly * LEAN)
   const f = (x: number, y: number, z: number): number[] => {
     const y1 = y * ci - z * si, z1 = y * si + z * ci
-    return [x * ct - y1 * st, x * st + y1 * ct, z1]
+    const x2 = x * ct - y1 * st, y2 = x * st + y1 * ct
+    const x3 = x2 * cy + z1 * sy, z3 = -x2 * sy + z1 * cy
+    return [x3, y2 * cx - z3 * sx, y2 * sx + z3 * cx]
   }
   return new Float32Array([...f(1, 0, 0), ...f(0, 1, 0), ...f(0, 0, 1)])
 }
@@ -176,7 +180,7 @@ function renderSlot(s: Slot, time: number) {
   g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT)
   const ring = s.params.ring
   const rn = ring ? 0.46 : 0.96
-  g.uniformMatrix3fv(U.uO, false, orientation(-s.params.tilt))
+  g.uniformMatrix3fv(U.uO, false, orientation(-s.params.tilt, s.look[0], s.look[1]))
   g.uniform1f(U.uF, rn * Math.sqrt(D * D - 1))
   g.uniform1f(U.uSpin, time * 0.12)
   g.uniform1f(U.seed, s.params.seed); g.uniform1f(U.bands, s.params.bands)
@@ -235,11 +239,16 @@ export function setLight(canvas: HTMLCanvasElement, x: number, y: number) {
   for (const s of slots) if (s.canvas === canvas) { s.light = [x, y]; if (!animate && s.visible) renderSlot(s, 4) }
 }
 
+// Lean the planet toward the pointer (x, y in -1..1). Pass 0, 0 to level it.
+export function setTilt(canvas: HTMLCanvasElement, x: number, y: number) {
+  for (const s of slots) if (s.canvas === canvas) { s.look = [x, y]; if (!animate && s.visible) renderSlot(s, 4) }
+}
+
 export function register(canvas: HTMLCanvasElement, params: PlanetParams, size: number) {
   clearTimeout(releaseTimer)
   const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
   canvas.width = canvas.height = Math.round(size * dpr)
-  const slot: Slot = { canvas, ctx: canvas.getContext('2d')!, params, px: canvas.width, light: DEFAULT_LIGHT, visible: true, io: null }
+  const slot: Slot = { canvas, ctx: canvas.getContext('2d')!, params, px: canvas.width, light: DEFAULT_LIGHT, look: [0, 0], visible: true, io: null }
   slots.add(slot)
   renderSlot(slot, 4) // paint now, so swapping from the 2D planet never flashes
   if ('IntersectionObserver' in window) {
