@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { animate, motion, useAnimationFrame, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { flagships, projects, type Project } from '../../content/projects'
 import { useStore } from '../../state/store'
 import { Planet } from './Planet'
 import { setPlanetLight } from './glPlanet'
-import { useRenderer3d } from './use3d'
+import { phaseLight } from './phase'
+import { useRenderer3d, type Renderer3d } from './use3d'
 
 const STEP = (Math.PI * 2) / flagships.length
 const LIGHT_HOME = [-0.55, 0.5] as const
@@ -12,11 +13,13 @@ const LOCK = (Math.PI * 3) / 4 // front-left of the orbit: in front of the plane
 
 interface MoonProps {
   p: Project; i: number; angle: MotionValue<number>; rx: number; ry: number; size: number
-  hot: boolean; reduced: boolean; planetR: number; onHot: (slug: string | null) => void
+  hot: boolean; reduced: boolean; planetR: number; onHot: (slug: string | null) => void; r3: Renderer3d | null
 }
 
-function Moon({ p, i, angle, rx, ry, size, hot, reduced, planetR, onHot }: MoonProps) {
+function Moon({ p, i, angle, rx, ry, size, hot, reduced, planetR, onHot, r3 }: MoonProps) {
   const openCase = useStore((s) => s.openCase)
+  const btn = useRef<HTMLButtonElement>(null)
+  const params = useMemo(() => ({ ...p.planet, ring: false }), [p.planet])
   const theta = useTransform(angle, (a) => a + i * STEP)
   const x = useTransform(theta, (t) => Math.cos(t) * rx)
   const y = useTransform(theta, (t) => Math.sin(t) * ry)
@@ -32,8 +35,19 @@ function Moon({ p, i, angle, rx, ry, size, hot, reduced, planetR, onHot }: MoonP
     return base * k
   })
   const delay = 0.75 + i * 0.07
+
+  // 3D: moon phases. In front of the planet a moon is full, behind it a backlit crescent.
+  useEffect(() => {
+    if (!r3) return
+    const push = (t: number) => { const c = btn.current?.querySelector('canvas'); if (c) r3.setLight(c, ...phaseLight(Math.PI / 2 - t)) }
+    push(theta.get())
+    return theta.on('change', push)
+  }, [r3, theta])
+  useEffect(() => { const c = btn.current?.querySelector('canvas'); if (r3 && c && hot) r3.kick(c, 7) }, [r3, hot])
+
   return (
     <motion.button
+      ref={btn}
       className={`moon${hot ? ' hot' : ''}`}
       data-slug={p.slug}
       style={{ x, y, scale, zIndex: z, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2 }}
@@ -50,7 +64,7 @@ function Moon({ p, i, angle, rx, ry, size, hot, reduced, planetR, onHot }: MoonP
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay, type: 'spring', stiffness: 220, damping: 18 }}
         >
-          <Planet params={{ ...p.planet, ring: false }} size={size} />
+          <Planet params={params} size={size} three />
         </motion.span>
       </span>
       <motion.span
@@ -129,12 +143,38 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
       const c = wrap.current?.querySelector<HTMLCanvasElement>('.hero-core canvas')
       if (!c) return
       const x = LIGHT_HOME[0] + lx.get() * 0.7, y = LIGHT_HOME[1] - ly.get() * 0.7
-      if (r3) { r3.setLight(c, x, y); r3.setTilt(c, lx.get(), ly.get()) } // 3D: the sphere leans with the pointer
+      if (r3) { r3.setLight(c, x, y); r3.setTilt(c, lx.get() * 0.8, ly.get() * 0.8) } // 3D: the sphere leans with the pointer (about 20 degrees)
       else setPlanetLight(c, x, y)
     }
     const offs = [lx.on('change', push), ly.on('change', push)]
     return () => offs.forEach((off) => off())
   }, [reduced, lx, ly, r3])
+
+  // Grab the planet to spin it (mouse/pen: drag and fling; touch: tap for a spin, so swipes still navigate).
+  const onGrab = (e: RPointerEvent<HTMLSpanElement>) => {
+    const c = wrap.current?.querySelector<HTMLCanvasElement>('.hero-core canvas')
+    if (!r3 || !c || reduced || e.button !== 0) return
+    const el = e.currentTarget
+    const touch = e.pointerType === 'touch'
+    let x0 = e.clientX, t0 = performance.now(), v = 0, moved = false
+    if (!touch) { el.setPointerCapture(e.pointerId); r3.grab(c, true) }
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - x0
+      if (Math.abs(dx) > 1) moved = true
+      if (touch) return
+      const now = performance.now()
+      r3.turn(c, -dx * 0.012)
+      v = (-dx * 0.012) / Math.max(0.008, (now - t0) / 1000)
+      x0 = ev.clientX; t0 = now
+    }
+    const up = () => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up)
+      if (!touch) r3.grab(c, false)
+      if (!moved) r3.kick(c, 7)
+      else if (!touch) r3.setVel(c, performance.now() - t0 > 90 ? 0 : Math.max(-14, Math.min(14, v)))
+    }
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
+  }
 
   const rx = size * (small ? 0.95 : 1.15)
   const ry = size * 0.42
@@ -166,13 +206,14 @@ export function HeroSystem({ size, hot, onHot }: { size: number; hot: string | n
         >
           <Planet params={projects[0].planet} size={size} three />
         </motion.div>
+        <span className="hero-grab" data-on={(r3 && !reduced) || undefined} aria-hidden="true" onPointerDown={onGrab} />
       </div>
       <svg className="hero-orbit front" viewBox={vb} aria-hidden="true">
         <motion.path d={`M ${rx} 0 A ${rx} ${ry} 0 0 1 ${-rx} 0`} {...draw(0.5)} />
       </svg>
       <div className="hero-moons">
         {flagships.map((p, i) => (
-          <Moon key={p.slug} p={p} i={i} angle={angle} rx={rx} ry={ry} size={moon} hot={hot === p.slug} reduced={reduced} planetR={size * 0.55} onHot={onHot} />
+          <Moon key={p.slug} p={p} i={i} angle={angle} rx={rx} ry={ry} size={moon} hot={hot === p.slug} reduced={reduced} planetR={size * 0.55} onHot={onHot} r3={r3} />
         ))}
       </div>
     </motion.div>

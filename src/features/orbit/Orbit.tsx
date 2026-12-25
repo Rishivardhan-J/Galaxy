@@ -3,6 +3,8 @@ import { animate, motion, useMotionValue, useTransform, type MotionValue } from 
 import { projects, type Project } from '../../content/projects'
 import { useStore } from '../../state/store'
 import { Planet } from '../planet/Planet'
+import { phaseLight } from '../planet/phase'
+import { useRenderer3d, type Renderer3d } from '../planet/use3d'
 import { nearestIndex, shortestTarget } from './angle'
 
 const STEP = (Math.PI * 2) / projects.length
@@ -18,9 +20,11 @@ const matches = (p: Project, f: Filter) => f === 'all' || p.tier === f
 
 interface Geo { w: number; h: number }
 
-function OrbitPlanet({ p, i, rot, geo, selected, small, dim, onSelect }: {
-  p: Project; i: number; rot: MotionValue<number>; geo: Geo; selected: boolean; small: boolean; dim: boolean; onSelect: () => void
+function OrbitPlanet({ p, i, rot, geo, selected, small, dim, onSelect, r3 }: {
+  p: Project; i: number; rot: MotionValue<number>; geo: Geo; selected: boolean; small: boolean; dim: boolean; onSelect: () => void; r3: Renderer3d | null
 }) {
+  const btn = useRef<HTMLButtonElement>(null)
+  const canvas = () => btn.current?.querySelector('canvas') ?? null
   const size = Math.round((p.tier === 'flagship' ? 124 : 82) * (small ? 0.66 : 1))
   const rx = geo.w * (small ? 0.34 : 0.36), ry = geo.h * 0.25, cy = geo.h * 0.4
   const theta = useTransform(rot, (r) => i * STEP - r)
@@ -32,8 +36,20 @@ function OrbitPlanet({ p, i, rot, geo, selected, small, dim, onSelect }: {
   const z = useTransform(depth, (d) => Math.round(d * 10))
   const labelOpacity = useTransform(depth, (d) => 0.25 + 0.75 * d)
 
+  // 3D: the day/night line follows the planet round the orbit (crescents at the back)
+  useEffect(() => {
+    if (!r3) return
+    const push = (t: number) => { const c = canvas(); if (c) r3.setLight(c, ...phaseLight(t)) }
+    push(theta.get())
+    return theta.on('change', push)
+  }, [r3, theta])
+  useEffect(() => { const c = canvas(); if (r3 && c) r3.setSpeed(c, dim ? 0.4 : 1) }, [r3, dim])
+  // a newly selected planet spins up
+  useEffect(() => { const c = canvas(); if (r3 && c && selected) r3.kick(c, 6) }, [r3, selected])
+
   return (
     <motion.button
+      ref={btn}
       id={`orb-${p.slug}`}
       role="radio"
       aria-checked={selected}
@@ -70,6 +86,7 @@ export function Orbit() {
   const [filter, setFilter] = useState<Filter>('all')
   const [moving, setMoving] = useState(false)
   const small = geo.w < 640
+  const r3 = useRenderer3d(true)
   const vis = projects.map((p, i) => (matches(p, filter) ? i : -1)).filter((i) => i >= 0)
 
   useLayoutEffect(() => {
@@ -138,6 +155,8 @@ export function Orbit() {
       d.v = (ev.clientX - d.lastX) / Math.max(1, now - d.t)
       d.lastX = ev.clientX; d.t = now
       rot.set(d.rot - dx / rx)
+      // 3D: planets roll with the drag, and keep rolling a little after release
+      if (r3) box.current?.querySelectorAll('canvas').forEach((c) => r3.setVel(c, -d.v * 9))
     }
     const up = () => {
       window.removeEventListener('pointermove', move)
@@ -179,7 +198,7 @@ export function Orbit() {
           <ellipse cx={w / 2} cy={h * 0.4} rx={w * (small ? 0.42 : 0.45)} ry={h * 0.33} className="faint" />
         </svg>
         {projects.map((p, i) => (
-          <OrbitPlanet key={p.slug} p={p} i={i} rot={rot} geo={geo} selected={i === idx} small={small} dim={!matches(p, filter)} onSelect={() => goTo(i)} />
+          <OrbitPlanet key={p.slug} p={p} i={i} rot={rot} geo={geo} selected={i === idx} small={small} dim={!matches(p, filter)} onSelect={() => goTo(i)} r3={r3} />
         ))}
       </div>
       <div className="orbit-rail">

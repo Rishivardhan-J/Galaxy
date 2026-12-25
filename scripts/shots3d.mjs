@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 const base = 'http://localhost:4180'
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 for (const [w, h, tag] of [[1440, 900, 'desktop'], [390, 844, 'mobile']]) {
-  for (const [q, name] of [['?3d=0', '2d'], ['', '3d']]) {
+  for (const [q, name] of [['?3d=0', '2d'], ['?3d=keep', '3d']]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } })
     const page = await ctx.newPage()
     const loaded = []

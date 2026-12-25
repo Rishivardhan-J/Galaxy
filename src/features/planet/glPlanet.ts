@@ -66,7 +66,9 @@ export function glSupported() {
   if (supported !== null) return supported
   if (typeof window === 'undefined') return false
   if (new URLSearchParams(location.search).get('gl') === '0') return (supported = false)
-  return (supported = build())
+  supported = build()
+  scheduleRelease() // the support check alone should not keep a context alive
+  return supported
 }
 
 function build() {
@@ -89,6 +91,11 @@ function build() {
 
 // Free the shared context a few seconds after the last planet leaves; it is rebuilt on demand.
 let releaseTimer = 0
+function scheduleRelease() {
+  if (slots.size) return
+  clearTimeout(releaseTimer)
+  releaseTimer = window.setTimeout(() => { if (!slots.size) release() }, 3000)
+}
 function release() {
   gl?.getExtension('WEBGL_lose_context')?.loseContext()
   gl = null; glCanvas = null; prog = null
@@ -137,6 +144,6 @@ export function registerPlanet(canvas: HTMLCanvasElement, params: PlanetParams, 
   sync()
   return () => {
     slots.delete(slot); sync()
-    if (!slots.size) { clearTimeout(releaseTimer); releaseTimer = window.setTimeout(() => { if (!slots.size) release() }, 3000) }
+    scheduleRelease()
   }
 }

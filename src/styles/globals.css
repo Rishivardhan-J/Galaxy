@@ -109,6 +109,9 @@ h1, h2, h3, p { margin: 0; }
 .hero-orbit.front { z-index: 2; }
 .hero-orbit.front path { stroke: var(--map-line); }
 .hero-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; }
+.hero-grab { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.hero-grab[data-on] { pointer-events: auto; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.hero-grab[data-on]:active { cursor: grabbing; }
 .hero-moons { position: absolute; left: 50%; top: 50%; }
 .moon { position: absolute; left: 0; top: 0; border-radius: 50%; background: none; cursor: pointer; }
 .moon:focus-visible { outline: 1px solid var(--fg); outline-offset: 6px; }
