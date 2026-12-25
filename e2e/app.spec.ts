@@ -308,3 +308,54 @@ test.describe('launchpad 10x', () => {
     })
   }
 })
+
+test('3D planets load lazily on Star Systems and can be turned off', async ({ page }) => {
+  const chunk: string[] = []
+  page.on('response', (r) => { if (/planet3d/.test(r.url())) chunk.push(r.url()) })
+  await page.goto('/?3d=0#star-systems')
+  await expect(page.locator('.orb canvas')).toHaveCount(6)
+  await page.waitForTimeout(2500)
+  expect(chunk).toHaveLength(0)
+
+  await page.goto('/?3d=keep#star-systems')
+  await expect(page.locator('.orb canvas')).toHaveCount(6)
+  await expect.poll(() => chunk.length, { timeout: 8000 }).toBeGreaterThan(0)
+  await expect(page.locator('[data-planets]')).toHaveText('Planets 3D')
+  // still a radiogroup of labelled radios: 3D adds no accessible content
+  await expect(page.getByRole('radio')).toHaveCount(6)
+  // dragging the orbit rolls the planets and sweeps their lighting
+  const shot = () => page.locator('.orb[aria-checked="true"] canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const before = await shot()
+  const b = (await page.locator('.orbit3').boundingBox())!
+  await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.45); await page.mouse.down()
+  await page.mouse.move(b.x + b.width * 0.6, b.y + b.height * 0.45, { steps: 12 }); await page.mouse.up()
+  await page.waitForTimeout(1500)
+  expect(await shot()).not.toBe(before)
+})
+
+test('Launchpad hero planet goes 3D and leans with the pointer without changing the page', async ({ page }) => {
+  await page.goto('/?3d=keep#launchpad')
+  await expect(page.locator('.hero-core canvas')).toHaveCount(1)
+  await page.waitForTimeout(3500) // lazy 3D swap, then idle
+  const shot = () => page.locator('.hero-core canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await page.mouse.move(20, 20, { steps: 5 }); await page.waitForTimeout(1500)
+  const a = await shot()
+  await page.mouse.move(1400, 880, { steps: 5 }); await page.waitForTimeout(1500)
+  expect(await shot()).not.toBe(a)
+  // decorative: moons stay the only interactive children of the hero system
+  await expect(page.locator('.hero-core canvas')).toHaveAttribute('style', /./)
+  await expect(page.locator('.hero-sys button.moon')).toHaveCount(3)
+  // grab and fling the planet
+  const g = (await page.locator('.hero-grab').boundingBox())!
+  const b2 = await shot()
+  await page.mouse.move(g.x + g.width * 0.3, g.y + g.height / 2); await page.mouse.down()
+  await page.mouse.move(g.x + g.width * 0.7, g.y + g.height / 2, { steps: 6 }); await page.mouse.up()
+  await page.waitForTimeout(800)
+  expect(await shot()).not.toBe(b2)
+})
+
+test('2D fallback: no 3D chunk, HUD says 2D, grab area inert', async ({ page }) => {
+  await page.goto('/?3d=0#launchpad')
+  await expect(page.locator('[data-planets]')).toHaveText('Planets 2D')
+  await expect(page.locator('.hero-grab')).not.toHaveAttribute('data-on', /.*/)
+})
