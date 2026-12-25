@@ -308,3 +308,18 @@ test.describe('launchpad 10x', () => {
     })
   }
 })
+
+test('3D planets load lazily on Star Systems and can be turned off', async ({ page }) => {
+  const chunk: string[] = []
+  page.on('response', (r) => { if (/planet3d/.test(r.url())) chunk.push(r.url()) })
+  await page.goto('/?3d=0#star-systems')
+  await expect(page.locator('.orb canvas')).toHaveCount(6)
+  await page.waitForTimeout(2500)
+  expect(chunk).toHaveLength(0)
+
+  await page.goto('/?3d=keep#star-systems')
+  await expect(page.locator('.orb canvas')).toHaveCount(6)
+  await expect.poll(() => chunk.length, { timeout: 8000 }).toBeGreaterThan(0)
+  // still a radiogroup of labelled radios: 3D adds no accessible content
+  await expect(page.getByRole('radio')).toHaveCount(6)
+})

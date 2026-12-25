@@ -44,7 +44,7 @@ function OrbitPlanet({ p, i, rot, geo, selected, small, dim, onSelect }: {
       style={{ x, y, scale, opacity, zIndex: z, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2 }}
       onClick={onSelect}
     >
-      <Planet params={p.planet} size={size} light={selected} />
+      <Planet params={p.planet} size={size} light={selected} three />
       {selected && (
         <>
           <svg className="sel-ring" viewBox="0 0 100 100" aria-hidden="true" style={{ inset: -14 }}>

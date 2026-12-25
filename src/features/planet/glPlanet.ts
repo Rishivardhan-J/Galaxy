@@ -66,10 +66,14 @@ export function glSupported() {
   if (supported !== null) return supported
   if (typeof window === 'undefined') return false
   if (new URLSearchParams(location.search).get('gl') === '0') return (supported = false)
+  return (supported = build())
+}
+
+function build() {
   try {
     glCanvas = document.createElement('canvas')
     gl = glCanvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true })
-    if (!gl) return (supported = false)
+    if (!gl) return false
     const mk = (type: number, src: string) => { const s = gl!.createShader(type)!; gl!.shaderSource(s, src); gl!.compileShader(s); if (!gl!.getShaderParameter(s, gl!.COMPILE_STATUS)) throw new Error(gl!.getShaderInfoLog(s) ?? 'shader'); return s }
     prog = gl.createProgram()!
     gl.attachShader(prog, mk(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FRAG))
@@ -79,11 +83,19 @@ export function glSupported() {
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
     U = Object.fromEntries(['t', 'seed', 'bands', 'ring', 'tilt', 'R', 'lp'].map((n) => [n, gl!.getUniformLocation(prog!, n)]))
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    return (supported = true)
-  } catch { return (supported = false) }
+    return true
+  } catch { return false }
+}
+
+// Free the shared context a few seconds after the last planet leaves; it is rebuilt on demand.
+let releaseTimer = 0
+function release() {
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  gl = null; glCanvas = null; prog = null
 }
 
 function renderSlot(s: Slot, time: number) {
+  if (!gl && !build()) return
   if (!gl || !glCanvas) return
   const px = s.canvas.width
   if (glCanvas.width !== px || glCanvas.height !== px) { glCanvas.width = px; glCanvas.height = px }
@@ -116,11 +128,15 @@ export function setPlanetLight(canvas: HTMLCanvasElement, x: number, y: number) 
 }
 
 export function registerPlanet(canvas: HTMLCanvasElement, params: PlanetParams, size: number) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  clearTimeout(releaseTimer)
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
   canvas.width = canvas.height = Math.round(size * dpr)
   const slot: Slot = { canvas, ctx: canvas.getContext('2d')!, params, size, light: DEFAULT_LIGHT }
   slots.add(slot)
   renderSlot(slot, 4)
   sync()
-  return () => { slots.delete(slot); sync() }
+  return () => {
+    slots.delete(slot); sync()
+    if (!slots.size) { clearTimeout(releaseTimer); releaseTimer = window.setTimeout(() => { if (!slots.size) release() }, 3000) }
+  }
 }
